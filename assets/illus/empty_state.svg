@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-label="一张空抄网靠在木桩上，水面平静，浮漂立着">
+  <defs>
+    <clipPath id="hoop">
+      <ellipse cx="196" cy="128" rx="58" ry="30" transform="rotate(-13 196 128)"/>
+    </clipPath>
+  </defs>
+
+  <!-- 岸线 -->
+  <path d="M0 176h320" fill="none" stroke="#14232B" stroke-width="1.4" opacity=".42"/>
+  <path d="M0 179c26 5 52 5 78 0 26-5 52-5 78 0 26 5 52 5 78 0 26-5 52-5 86 0"
+        fill="none" stroke="#24718A" stroke-width="1.6" opacity=".5"/>
+
+  <!-- 水面波纹 -->
+  <g fill="none" stroke="#24718A" stroke-width="1.5" stroke-linecap="round" opacity=".48">
+    <path d="M22 196c14-5 28-5 42 0"/>
+    <path d="M240 200c14-5 28-5 42 0"/>
+    <path d="M44 212c12-4 24-4 36 0"/>
+    <path d="M206 214c12-4 24-4 36 0"/>
+  </g>
+
+  <!-- 木桩 -->
+  <path d="M74 104h15v92H74z" fill="#FBF7EE" stroke="#14232B" stroke-width="1.8"/>
+  <ellipse cx="81.5" cy="104" rx="7.5" ry="3" fill="#FBF7EE" stroke="#14232B" stroke-width="1.8"/>
+  <path d="M76 116c4 2 8 2 11 0" fill="none" stroke="#DCD2BE" stroke-width="1.6"/>
+
+  <!-- 抄网手柄 -->
+  <path d="M154 150l-34 46" fill="none" stroke="#14232B" stroke-width="5.4" stroke-linecap="round"/>
+  <path d="M154 150l-34 46" fill="none" stroke="#FBF7EE" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+
+  <!-- 网圈 -->
+  <ellipse cx="196" cy="128" rx="58" ry="30" transform="rotate(-13 196 128)"
+           fill="#FBF7EE" fill-opacity=".9" stroke="#14232B" stroke-width="2.4"/>
+
+  <!-- 网兜（挂在圈下面） -->
+  <path d="M140 132c6 30 20 48 42 54 20 6 40-2 52-16 8-10 12-24 14-38"
+        fill="#FBF7EE" stroke="#14232B" stroke-width="1.8" stroke-linejoin="round"/>
+  <g fill="none" stroke="#24718A" stroke-width="1.15" opacity=".55">
+    <path d="M152 140c14 26 30 42 50 48"/>
+    <path d="M172 138c12 24 26 38 44 44"/>
+    <path d="M192 136c10 22 22 34 38 40"/>
+    <path d="M212 134c8 18 18 30 32 34"/>
+    <path d="M226 156c-16 4-30 8-42 14"/>
+    <path d="M232 168c-14 2-26 6-36 10"/>
+  </g>
+
+  <!-- 浮漂 -->
+  <g>
+    <path d="M252 156v-20" fill="none" stroke="#14232B" stroke-width="1.6"/>
+    <ellipse cx="252" cy="164" rx="6" ry="8.5" fill="#C1502E" stroke="#14232B" stroke-width="1.6"/>
+    <path d="M246 161c4 2 8 2 12 0" fill="none" stroke="#FBF7EE" stroke-width="1.8"/>
+    <path d="M252 130v-6" fill="none" stroke="#14232B" stroke-width="1.6"/>
+  </g>
+
+  <!-- 远处芦苇 -->
+  <g fill="none" stroke="#4E7A46" stroke-width="1.6" stroke-linecap="round" opacity=".75">
+    <path d="M286 176c-2-16 0-28 3-40"/>
+    <path d="M294 176c1-14 4-24 8-34"/>
+    <path d="M302 176c3-11 7-18 12-26"/>
+  </g>
+</svg>

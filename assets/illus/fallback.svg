@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-label="断掉的鱼线和一个空鱼钩">
+  <g fill="none" stroke="#14232B" stroke-width="2" stroke-linecap="round">
+    <!-- 主线上端，从中线垂下来 -->
+    <path d="M150 6c-2 20 1 38 4 54"/>
+    <!-- 断口：两截各带一个小卷，中间留空 -->
+    <path d="M154 60c5 6 5 13 0 18-4 4-10 4-14 0"/>
+    <path d="M168 64c5 5 8 12 8 19"/>
+    <!-- 钩柄 -->
+    <path d="M178 92v46"/>
+    <!-- 钩弯 -->
+    <path d="M178 138a22 22 0 0 0 44 0"/>
+    <!-- 钩尖向上，带倒刺 -->
+    <path d="M222 138v-26"/>
+    <path d="M222 112l-8 11 10 4"/>
+    <!-- 钩眼 -->
+    <circle cx="178" cy="88" r="4.2"/>
+  </g>
+
+  <!-- 断口处的水珠 -->
+  <g fill="#24718A" opacity=".5">
+    <circle cx="140" cy="74" r="2.2"/>
+    <circle cx="133" cy="86" r="1.6"/>
+    <circle cx="160" cy="82" r="1.5"/>
+  </g>
+
+  <!-- 水面 -->
+  <path d="M0 188h320" fill="none" stroke="#14232B" stroke-width="1.3" opacity=".38"/>
+  <g fill="none" stroke="#24718A" stroke-width="1.5" stroke-linecap="round" opacity=".5">
+    <path d="M36 202c14-5 28-5 42 0"/>
+    <path d="M186 204c14-5 28-5 42 0"/>
+    <path d="M50 214c12-4 24-4 36 0"/>
+    <path d="M212 216c12-4 24-4 36 0"/>
+  </g>
+
+  <!-- 远处岸线 -->
+  <path d="M0 168c22-8 44-8 66-2 22 6 44 6 66 0 22-6 44-6 66 0 22 6 44 6 66-2 18-6 36-6 56-2"
+        fill="none" stroke="#DCD2BE" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

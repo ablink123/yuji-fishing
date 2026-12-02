@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#174A5C">
+<title>鱼迹 · 把每一次抛竿，变成下一次的判断</title>
+<style>
+:root{
+  --ink:#14232B; --ink-2:#56666C; --lake:#24718A; --lake-deep:#174A5C; --paper:#F2ECE0;
+  --paper-2:#FBF7EE; --line:#DCD2BE; --rust:#C1502E; --rust-deep:#8F2B1E; --moss:#4E7A46; --brass:#B08A4F;
+  --serif:"Songti SC","STSong","Source Han Serif SC","Noto Serif CJK SC","SimSun",serif;
+  --sans:"PingFang SC","Microsoft YaHei","Source Han Sans SC","Noto Sans CJK SC",sans-serif;
+  --mono:"DIN Alternate","Bahnschrift","Consolas",monospace;
+  --tabh:64px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--lake-deep);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.55;
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.serif{font-family:var(--serif)}
+#app{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+#device{position:relative;width:390px;height:min(844px, calc(100dvh - 24px));display:flex;flex-direction:column;
+  overflow:hidden;background:var(--paper);outline:1px solid rgba(20,35,43,.5);
+  background-image:repeating-linear-gradient(0deg, rgba(220,210,190,.55) 0 1px, transparent 1px 9px)}
+@media (max-width:430px){
+  body{display:block;overflow:hidden}
+  #app{display:block}
+  #device{width:100vw;height:100dvh;outline:0}
+}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+.ic{width:22px;height:22px;min-width:22px;min-height:22px;flex:0 0 auto;stroke:currentColor;fill:none;overflow:visible}
+.ic-fill{stroke:none;fill:currentColor}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+/* ---------- 顶栏 ---------- */
+#topbar{flex:0 0 auto;background:var(--paper);border-bottom:2px solid var(--ink);z-index:6;position:relative}
+.mast{display:flex;align-items:center;gap:9px;padding:9px 13px 8px}
+.mast .logo{height:30px;width:auto;display:block}
+.mast .wordmark{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:3px;color:var(--ink)}
+.mast .grow{flex:1;min-width:0}
+.mast .date{font-family:var(--mono);font-size:10px;color:var(--ink-2);letter-spacing:.5px;white-space:nowrap}
+.iconbtn{width:44px;height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);background:var(--paper-2);color:var(--ink)}
+.iconbtn:active{background:var(--paper)}
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 13px 10px}
+.phead .t{min-width:0}
+.phead h1{font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:1.5px;line-height:1.15}
+.phead .why{font-size:11px;color:var(--ink-2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;min-height:44px;
+  padding:0 13px;border:1px solid var(--ink);background:var(--paper-2);font-size:13px;letter-spacing:.3px;
+  box-shadow:2px 2px 0 var(--line)}
+.btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--line)}
+.btn.lake{background:var(--lake);border-color:var(--lake-deep);color:var(--paper-2);box-shadow:2px 2px 0 var(--lake-deep)}
+.btn.rust{background:var(--rust);border-color:var(--rust-deep);color:var(--paper-2);box-shadow:2px 2px 0 var(--rust-deep)}
+.btn.danger{background:var(--rust-deep);border-color:var(--ink);color:var(--paper-2)}
+.btn.block{width:100%}
+.btn .ic{width:16px;height:16px}
+.subbar{display:flex;align-items:center;gap:8px;padding:7px 11px;min-height:54px}
+.subbar .st{flex:1;min-width:0}
+.subbar h1{font-family:var(--serif);font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.subbar .ss{font-size:10.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---------- 内容区 ---------- */
+#view{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;position:relative;padding-bottom:calc(var(--tabh) + 16px)}
+#view>*{max-width:100%}
+.sec{padding:13px 13px 3px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.sec-h .t{font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:1px;display:flex;align-items:center;gap:6px}
+.sec-h .t .no{font-family:var(--mono);font-size:10px;color:var(--rust);letter-spacing:1px}
+.more{font-size:11px;color:var(--lake);border-bottom:1px solid var(--line);min-height:44px;min-width:44px;
+  display:inline-flex;align-items:center;justify-content:center;padding:0 8px}
+.muted{color:var(--ink-2)}
+.small{font-size:11px}
+.tiny{font-size:10px;letter-spacing:.3px}
+.center{text-align:center}
+.nowrap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---------- 今日主视觉 ---------- */
+.hero{position:relative;height:300px;background:var(--lake-deep);overflow:hidden}
+.hero .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hero .dateTag{position:absolute;left:11px;top:11px;background:var(--paper-2);border:1px solid var(--line);
+  padding:3px 9px;font-family:var(--mono);font-size:11px;letter-spacing:1px}
+.hero .pin{position:absolute;right:12px;bottom:8px;width:220px;transform:rotate(-1.2deg);background:var(--paper-2);
+  border:2px solid var(--paper);box-shadow:0 6px 14px rgba(20,35,43,.18);padding:5px;display:block}
+.hero .pin img{width:100%;height:140px;object-fit:cover;display:block}
+.hero .pin .cap{display:flex;justify-content:space-between;align-items:baseline;padding:3px 2px 1px;font-size:9.5px;color:var(--ink-2)}
+.hero .pin .cap b{font-family:var(--serif);font-size:11px;color:var(--ink)}
+/* ---------- 进行中 / 计划条 ---------- */
+.strip{position:relative;margin:11px 13px 0;background:var(--paper-2);border:1px solid var(--ink);
+  padding:10px 11px 9px 15px;box-shadow:2px 2px 0 var(--line)}
+.strip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--rust)}
+.strip.plan::before{background:var(--lake)}
+.strip .sk{font-family:var(--mono);font-size:9.5px;letter-spacing:1.6px;color:var(--rust)}
+.strip.plan .sk{color:var(--lake)}
+.strip h3{font-family:var(--serif);font-size:16px;font-weight:700;line-height:1.3;margin-top:2px}
+.strip .meta{font-size:11.5px;color:var(--ink-2);margin-top:3px}
+.strip .acts{display:flex;gap:7px;margin-top:8px}
+.strip .acts .btn{flex:1;height:44px}
+/* ---------- 待办 ---------- */
+.task{display:flex;align-items:center;gap:9px;width:100%;min-height:46px;padding:7px 10px;background:var(--paper-2);
+  border:1px solid var(--line);margin-bottom:6px}
+.task .box{width:22px;height:22px;flex:0 0 22px;border:1.5px solid var(--ink);background:var(--paper);
+  display:flex;align-items:center;justify-content:center;position:relative;color:var(--paper-2)}
+.task .box::after{content:"";position:absolute;inset:-11px}
+.task .box .ic{width:15px;height:15px;stroke-width:2.6;opacity:0}
+.task.done .box{background:var(--moss);border-color:var(--moss)}
+.task.done .box .ic{opacity:1}
+.task.done .tt{text-decoration:line-through;color:var(--ink-2)}
+.task .tt{font-size:12.5px;flex:1;min-width:0}
+.task .due{font-family:var(--mono);font-size:10px;color:var(--rust);white-space:nowrap}
+/* ---------- 数字卡 ---------- */
+.statrow{display:grid;grid-template-columns:2fr 1fr;gap:7px}
+.statrow .row2{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.stat{border:1px solid var(--ink);background:var(--paper-2);padding:8px 9px;box-shadow:2px 2px 0 var(--line);text-align:left}
+.stat .k{font-size:9.5px;color:var(--ink-2);letter-spacing:.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .v{display:block;font-family:var(--mono);font-size:26px;font-weight:700;color:var(--lake);line-height:1.1;margin-top:2px}
+.stat .v small{font-size:10px;color:var(--ink-2);font-family:var(--sans);margin-left:2px;font-weight:400}
+.stat .s{display:block;font-size:10px;color:var(--ink-2);margin-top:1px}
+.stat.tall{grid-row:span 1}
+.achline{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--ink-2);margin-top:7px}
+.achline b{font-family:var(--mono);color:var(--brass);font-size:13px}
+/* ---------- 横向最近一次 ---------- */
+.last{display:flex;gap:9px;background:var(--paper-2);border:1px solid var(--ink);padding:8px;box-shadow:2px 2px 0 var(--line)}
+.last .th{width:120px;height:120px;flex:0 0 120px;overflow:hidden;background:var(--line)}
+.last .th img{width:100%;height:100%;object-fit:cover;display:block}
+.last .bd{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.last .bd .sp{font-family:var(--serif);font-size:15px;font-weight:700;line-height:1.3}
+.last .bd .n{font-family:var(--mono);font-size:12px;color:var(--lake);margin-top:2px}
+.last .bd .note{font-size:11px;color:var(--ink-2);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* ---------- 列表行 ---------- */
+.rows{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;align-items:center;gap:9px;width:100%;min-height:56px;padding:7px 9px;background:var(--paper-2);
+  border:1px solid var(--line);text-align:left}
+.row:active{background:var(--paper)}
+.row .th{width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px;overflow:hidden;background:var(--paper);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;color:var(--lake)}
+.row .th img{width:100%;height:100%;object-fit:cover;display:block}
+.row .bd{flex:1;min-width:0}
+.row .t{font-size:13px;line-height:1.3;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .m{font-size:10.5px;color:var(--ink-2);margin-top:1px;display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden}
+.row .m .num{color:var(--lake)}
+.row .chev{width:24px;height:24px;color:var(--ink-2);flex:0 0 24px}
+.type-ic{width:22px;height:22px}
+/* ---------- 徽章票根 ---------- */
+.stubs{display:flex;gap:7px;overflow-x:auto;padding:2px 13px 4px;scrollbar-width:none}
+.stubs::-webkit-scrollbar{display:none}
+.stub{flex:0 0 auto;display:flex;align-items:center;gap:6px;height:44px;padding:0 12px 0 10px;background:var(--paper-2);
+  border:1px solid var(--brass);position:relative;color:var(--ink)}
+.stub::after{content:"";position:absolute;right:-1px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;
+  background:var(--paper);border:1px solid var(--brass);border-right-color:var(--paper-2)}
+.stub .ic{width:15px;height:15px;color:var(--brass)}
+.stub span{font-size:11px;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---------- 搜索 / chips ---------- */
+.searchrow{display:flex;gap:7px;padding:8px 13px 6px;align-items:center}
+.searchbox{flex:1;min-width:0;display:flex;align-items:center;gap:7px;height:46px;background:var(--paper-2);
+  border:1px solid var(--ink);padding:0 9px}
+.searchbox input{flex:1;min-width:0;height:44px;border:0;background:none;outline:none;font-size:13px}
+.searchbox .ic{width:17px;height:17px;color:var(--ink-2)}
+.toolbtn{height:46px;min-height:46px;padding:0 9px;border:1px solid var(--ink);background:var(--paper-2);
+  font-size:11px;display:inline-flex;align-items:center;gap:4px}
+.toolbtn .ic{width:15px;height:15px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 13px 7px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;height:44px;min-height:44px;min-width:44px;justify-content:center;padding:0 11px;border:1px solid var(--line);background:var(--paper-2);
+  font-size:11.5px;display:inline-flex;align-items:center;gap:5px;color:var(--ink)}
+.chip .n{font-family:var(--mono);font-size:9.5px;color:var(--ink-2)}
+.chip.on{background:var(--lake);border-color:var(--lake-deep);color:var(--paper-2)}
+.chip.on .n{color:var(--paper)}
+.chip .ic{width:14px;height:14px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 13px 7px}
+.toolbar .cnt{font-size:11px;color:var(--ink-2)}
+.toolbar .cnt b{font-family:var(--mono);color:var(--lake);font-size:13px}
+/* ---------- 日历 ---------- */
+.calhead{display:flex;align-items:center;justify-content:space-between;padding:4px 13px 7px}
+.calhead .m{font-family:var(--serif);font-size:15px;font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;padding:0 11px}
+.cal .wd{font-size:9.5px;color:var(--ink-2);text-align:center;padding:2px 0;font-family:var(--mono)}
+.cal .cell{position:relative;min-height:46px;border:1px solid var(--line);background:var(--paper-2);
+  display:flex;flex-direction:column;align-items:center;padding-top:4px;font-family:var(--mono);font-size:11px;color:var(--ink)}
+.cal .cell.out{border-color:transparent;background:none;color:var(--line)}
+.cal .cell.today{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.cal .cell.sel{border-color:var(--lake);box-shadow:inset 0 0 0 1px var(--lake);background:var(--paper)}
+.cal .dots{display:flex;gap:3px;margin-top:4px}
+.cal .dots i{width:6px;height:6px;display:block;border-radius:50%}
+.cal .dots i.done{background:var(--lake)}
+.cal .dots i.doing{border:1.5px solid var(--rust);background:none}
+.cal .dots i.plan{border:1.5px solid var(--line);background:none}
+/* ---------- 时间轴 ---------- */
+.tl{display:flex;flex-direction:column;gap:0;padding:0 13px}
+.tlrow{display:flex;gap:9px;width:100%;padding:9px 0;border-bottom:1px dashed var(--line);text-align:left}
+.tlrow .d{width:52px;flex:0 0 52px;font-family:var(--mono);font-size:10.5px;color:var(--ink-2);line-height:1.5}
+.tlrow .d b{display:block;font-family:var(--serif);font-size:15px;color:var(--ink);font-weight:700}
+.tlrow .bd{flex:1;min-width:0}
+.tlrow .t{font-size:13px;line-height:1.3}
+.tlrow .m{font-size:10.5px;color:var(--ink-2);margin-top:2px}
+.tlrow .m .num{color:var(--lake)}
+/* ---------- 图表 ---------- */
+.chart{display:grid;grid-template-columns:34px 1fr;gap:5px;padding:0 13px}
+.chart .y{display:flex;flex-direction:column;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--ink-2);text-align:right}
+.chart .plot{position:relative;height:150px;border-left:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.chart .plot .gl{position:absolute;left:0;right:0;height:1px;background:var(--line)}
+.chart .bars{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-around;padding:0 4px}
+.chart .bar{width:18px;background:var(--lake);border:1px solid var(--lake-deep);border-bottom:0;position:relative}
+.chart .bar .v{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:9.5px;white-space:nowrap}
+.glab{display:grid;grid-template-columns:34px 1fr;gap:5px;padding:0 13px}
+.glab .ms{display:flex;justify-content:space-around;padding:0 4px}
+.glab .ms span{font-family:var(--mono);font-size:9.5px;color:var(--ink-2);text-align:center}
+/* ---------- 占比条 ---------- */
+.share{display:flex;align-items:center;gap:7px;width:100%;min-height:40px;padding:2px 0;font-size:12px}
+.share .nm{width:88px;flex:0 0 88px;display:flex;align-items:center;gap:4px;min-width:0}
+.share .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.share .bar{flex:1;height:11px;background:var(--line);position:relative;min-width:0}
+.share .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--lake);display:block}
+.share .v{width:64px;flex:0 0 64px;text-align:right;font-family:var(--mono);font-size:10.5px}
+/* ---------- 表格 ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.tbl th{text-align:left;font-weight:400;color:var(--ink-2);font-size:10px;padding:4px 3px;border-bottom:1px solid var(--line)}
+.tbl td{padding:12px 3px;border-bottom:1px dashed var(--line)}
+.tbl tr{height:46px}
+.tbl td.n{font-family:var(--mono);text-align:right}
+.tbl tr:active{background:var(--paper)}
+/* ---------- 建议 ---------- */
+.tip{display:flex;gap:8px;padding:8px 10px;background:var(--paper-2);border-left:3px solid var(--brass);margin-bottom:6px;font-size:11.5px;line-height:1.6}
+.tip .ic{width:15px;height:15px;color:var(--brass);margin-top:2px}
+/* ---------- 成就 ---------- */
+.achs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.ach{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 5px;border:1px solid var(--line);
+  background:var(--paper-2);text-align:center;min-height:76px;justify-content:center}
+.ach.got{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.ach .ic{width:20px;height:20px;color:var(--line)}
+.ach.got .ic{color:var(--brass)}
+.ach .tt{font-size:10px;line-height:1.25;color:var(--ink-2)}
+.ach.got .tt{color:var(--ink)}
+/* ---------- 鱼种网格 ---------- */
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 13px}
+.scard{border:1px solid var(--line);background:var(--paper-2);padding:8px;display:flex;flex-direction:column;gap:4px;min-height:128px}
+.scard .sil{height:58px;min-height:58px;display:flex;align-items:center;justify-content:center;color:var(--lake)}
+.scard.locked .sil{color:var(--line)}
+.scard .nm{font-family:var(--serif);font-size:13px;font-weight:700}
+.scard .sub{font-size:10px;color:var(--ink-2)}
+.scard .badge{font-size:9.5px;font-family:var(--mono);color:var(--moss)}
+.scard.locked .badge{color:var(--ink-2)}
+/* ---------- 相册 ---------- */
+.pgrid{column-count:2;column-gap:8px;padding:0 13px 10px}
+.ptile{display:inline-block;width:100%;margin-bottom:8px;border:1px solid var(--line);background:var(--paper-2);
+  padding:4px;break-inside:avoid}
+.ptile img{width:100%;height:auto;display:block;object-fit:cover}
+.ptile .cap{font-size:9.5px;color:var(--ink-2);padding:3px 2px 1px;display:flex;justify-content:space-between;gap:4px}
+/* ---------- 分段 ---------- */
+.seg{display:flex;gap:0;margin:0 13px 10px;border:1px solid var(--ink)}
+.seg button{flex:1;height:44px;font-size:12px;color:var(--ink-2);background:var(--paper-2)}
+.seg button.on{background:var(--lake);color:var(--paper-2)}
+/* ---------- 表单 ---------- */
+.steps{display:flex;gap:5px;padding:8px 13px 10px;border-bottom:1px solid var(--line)}
+.steps .s{flex:1;display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--ink-2);min-width:0}
+.steps .s i{width:17px;height:17px;flex:0 0 17px;border:1px solid var(--line);display:flex;align-items:center;
+  justify-content:center;font-style:normal;font-family:var(--mono);font-size:9px}
+.steps .s.on{color:var(--lake)}
+.steps .s.on i{background:var(--lake);border-color:var(--lake-deep);color:var(--paper-2)}
+.steps .s.done i{background:var(--brass);border-color:var(--brass);color:var(--paper-2)}
+.form{padding:11px 13px;display:flex;flex-direction:column;gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:10.5px;color:var(--ink-2)}
+.field .inp,.field .ta,.field .sel{width:100%;height:44px;border:1px solid var(--ink);background:var(--paper-2);
+  padding:0 9px;outline:none}
+.field .ta{height:auto;min-height:74px;padding:8px 9px;line-height:1.55;resize:vertical}
+.field .sel{appearance:none;-webkit-appearance:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.typegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:11px 13px}
+.type{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:82px;
+  border:1px solid var(--line);background:var(--paper-2);font-size:11.5px;padding:0}
+.type .ic{width:23px;height:23px;color:var(--lake)}
+.type.on{border-color:var(--lake);background:var(--paper)}
+.type small{font-family:var(--mono);font-size:9px;color:var(--ink-2)}
+.upload{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px dashed var(--lake);background:var(--paper-2);margin:0 13px 9px}
+.upload .u{flex:1;min-width:0;font-size:10.5px;color:var(--ink-2)}
+.upload .u b{display:block;font-size:12px;color:var(--ink)}
+.upload img{width:46px;height:46px;object-fit:cover;display:block;border:1px solid var(--line)}
+/* ---------- 详情 ---------- */
+.dhero{position:relative;height:220px;background:var(--paper);overflow:hidden}
+.dhero img{width:100%;height:100%;object-fit:cover;display:block}
+.dhero .ph2{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--lake)}
+.dhero .ph2 .ic{width:44px;height:44px}
+.dhero.plain{height:148px;display:flex;align-items:center;justify-content:center}
+.dhero .ptitle{position:absolute;left:0;right:0;bottom:11px;text-align:center;font-family:var(--serif);font-size:16px;font-weight:700;padding:0 16px}
+.dbody{padding:11px 13px 16px}
+.dbody h2{font-family:var(--serif);font-size:21px;font-weight:700;line-height:1.25;letter-spacing:.5px}
+.dmeta{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tag{display:inline-block;font-size:10px;border:1px dashed var(--line);padding:1px 6px;color:var(--ink-2)}
+.pill{display:inline-flex;align-items:center;height:24px;padding:0 8px;font-size:10.5px;border:1px solid var(--lake);color:var(--lake)}
+.pill.rust{border-color:var(--rust);color:var(--rust)}
+.pill.moss{border-color:var(--moss);color:var(--moss)}
+.pill.plain{border-color:var(--line);color:var(--ink-2)}
+.kv{margin-top:10px;border-top:1px solid var(--line)}
+.kv .r{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.kv .r .k{color:var(--ink-2);font-size:11.5px;flex:0 0 auto}
+.kv .r .v{text-align:right;font-family:var(--mono);font-size:12px;min-width:0}
+.kv .r .v.txt{font-family:var(--sans)}
+.note{margin-top:10px;border-left:3px solid var(--brass);background:var(--paper-2);padding:8px 10px;font-size:12px;line-height:1.7}
+.act{margin-top:6px}
+.act .a{display:flex;gap:8px;font-size:11px;color:var(--ink-2);padding:5px 0;border-bottom:1px dashed var(--line)}
+.act .a .t{font-family:var(--mono);font-size:10px;flex:0 0 96px}
+.actbar{position:sticky;bottom:0;z-index:5;display:flex;gap:7px;padding:8px 13px 10px;background:var(--paper);border-top:1px solid var(--line)}
+.actbar .btn{flex:1}
+/* ---------- 弹层 / 提示 ---------- */
+#sheetMask{position:absolute;inset:0;background:var(--ink);opacity:.42;z-index:20;display:none}
+#sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;background:var(--paper-2);border-top:2px solid var(--ink);
+  padding:13px 13px 16px;display:none}
+#sheet.show,#sheetMask.show{display:block}
+#sheet h3{font-family:var(--serif);font-size:17px;font-weight:700}
+#sheet .note2{font-size:11.5px;color:var(--ink-2);margin-top:5px;line-height:1.6}
+#sheet .consq{margin-top:8px;border-left:3px solid var(--rust);background:var(--paper);padding:8px 10px;font-size:11.5px;line-height:1.75}
+#sheet .consq b{font-family:var(--mono)}
+#sheet .acts{display:flex;gap:7px;margin-top:11px}
+#sheet .acts .btn{flex:1}
+#toast{position:absolute;left:50%;bottom:calc(var(--tabh) + 14px);transform:translateX(-50%);z-index:30;pointer-events:none;
+  background:var(--paper-2);color:var(--ink);border:1px solid var(--ink);border-left:4px solid var(--moss);
+  font-size:11.5px;padding:8px 12px;max-width:84%;text-align:center;display:none;box-shadow:2px 2px 0 var(--line)}
+#toast.show{display:block}
+#toast.err{border-left-color:var(--rust-deep)}
+/* ---------- 状态 ---------- */
+.empty{padding:18px 16px 22px;text-align:center}
+.empty img{width:200px;max-width:100%;height:auto;display:block;margin:0 auto 9px}
+.empty .et{font-family:var(--serif);font-size:16px;font-weight:700}
+.empty .es{font-size:11.5px;color:var(--ink-2);margin:4px auto 11px;max-width:250px;line-height:1.6}
+.errart{position:relative;background:var(--paper);border:1px solid var(--line);overflow:hidden}
+.errart img{width:100%;height:100%;object-fit:cover;display:block}
+.errart .cap{position:absolute;left:0;right:0;bottom:0;background:var(--paper-2);border-top:1px dashed var(--rust);
+  font-size:10px;color:var(--rust);padding:3px 8px;text-align:center}
+/* ---------- 大图 ---------- */
+.bigimg{position:absolute;inset:0;z-index:40;background:var(--ink);display:flex;flex-direction:column;animation:zin .26s ease-out both}
+@keyframes zin{from{opacity:.5;transform:scale(.96)}to{opacity:1;transform:none}}
+.bigimg .im{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.bigimg .im img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.bigimg .bx{flex:0 0 auto;background:var(--paper-2);padding:9px 13px 13px}
+.bigimg .close{position:absolute;right:10px;top:10px;z-index:2;width:44px;height:44px;background:var(--paper-2);border:1px solid var(--ink);display:flex;align-items:center;justify-content:center}
+/* ---------- 底部导航 ---------- */
+#tabbar{position:relative;flex:0 0 auto;height:var(--tabh);display:grid;grid-template-columns:repeat(5,1fr);
+  background:var(--paper-2);border-top:2px solid var(--ink);z-index:7;padding-bottom:env(safe-area-inset-bottom)}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:var(--tabh);
+  color:var(--ink-2);font-size:9.5px;letter-spacing:.5px;position:relative}
+.tab .ic{width:21px;height:21px}
+.tab.on{color:var(--lake)}
+.tab.on::before{content:"";position:absolute;top:0;left:26%;right:26%;height:3px;background:var(--rust)}
+#totop{position:absolute;right:12px;bottom:calc(var(--tabh) + 12px);z-index:12;width:44px;height:44px;
+  border-radius:50%;background:var(--paper-2);border:1px solid var(--ink);display:none;align-items:center;
+  justify-content:center;box-shadow:2px 2px 0 var(--line);color:var(--lake)}
+#totop.show{display:flex}
+#totop .ic{width:20px;height:20px;transform:rotate(-90deg)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+<symbol id="i-spot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.8s-6.4-6.5-6.4-10.6a6.4 6.4 0 0 1 12.8 0c0 4.1-6.4 10.6-6.4 10.6z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+  <symbol id="i-weather" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="7.6" r="2.6"/><path d="M8.6 2.6v1.4M3.6 7.6H2.2M4.6 3.6 3.6 2.6M12.6 3.6l1-1"/><path d="M7.6 19.4h9a3.1 3.1 0 0 0 .2-6.2 4.3 4.3 0 0 0-8.2.6 2.7 2.7 0 0 0-1 5.6z"/></symbol>
+  <symbol id="i-water" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 7.4c1.6-1.6 3.2 1.6 4.8 0s3.2 1.6 4.8 0 3.2 1.6 4.8 0 3.2 1.6 4.8 0"/><path d="M3.2 12.4c1.6-1.6 3.2 1.6 4.8 0s3.2 1.6 4.8 0 3.2 1.6 4.8 0 3.2 1.6 4.8 0"/><path d="M3.2 17.4c1.6-1.6 3.2 1.6 4.8 0s3.2 1.6 4.8 0 3.2 1.6 4.8 0 3.2 1.6 4.8 0"/></symbol>
+  <symbol id="i-fish" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 12c2.6-3.4 5.6-5.2 8.8-5.2 3.4 0 6.2 2 7.8 5.2-1.6 3.2-4.4 5.2-7.8 5.2-3.2 0-6.2-1.8-8.8-5.2z"/><path d="M19.8 12l2.6-4.6v9.2z"/><circle cx="8.2" cy="11" r=".9"/></symbol>
+  <symbol id="i-bait" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.8" r="4.8"/><path d="M12 9V5.6"/><path d="M9.4 13.4c.6-1.2 2-1.9 3.3-1.5"/></symbol>
+  <symbol id="i-rig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.4v9.8a3.7 3.7 0 0 0 7.4 0v-3"/><path d="M13.6 10.2l2-2"/><path d="M6.2 3.4 4.4 1.8M6.2 3.4 8 1.8"/></symbol>
+  <symbol id="i-catch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.4 6.6h13.2l-1.5 13.1c-3 1.3-7.2 1.3-10.2 0z"/><ellipse cx="12" cy="6.6" rx="6.6" ry="1.9"/><path d="M7.4 10.4h9.2M7 14.4h10M6.6 18.2h10.8M9.6 8.4l-.8 11.6M14.4 8.4l.8 11.6"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 8.6H8l1.4-2.2h5.2l1.4 2.2h4.6v10.8H3.4z"/><circle cx="12" cy="13.8" r="3.4"/><circle cx="17.6" cy="11" r=".9"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.4 17.6 5.2"/><path d="M4 20.4l-1 1.4M6.6 21.4 8 20"/><circle cx="13.2" cy="10.6" r="2.7"/><path d="M13.2 13.3v2.2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 19.4v-6.6M10 19.4V7.4M15.6 19.4v-9.6"/><path d="M3 19.4h18"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 5.8h16.8v14.4H3.6z"/><path d="M3.6 10.2h16.8M8.2 3.4v3.6M15.8 3.4v3.6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.6" cy="10.6" r="6.2"/><path d="M15.2 15.2 20.4 20.4"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 5h17.2l-6.4 7.4v7.2l-4.4 1.6v-8.8z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.2v13.6M5.2 12h13.6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l.9-4.2L15.6 5.1a2.3 2.3 0 0 1 3.3 3.3L8.2 19.1z"/><path d="M14.4 6.3l3.3 3.3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.4 7V4.6h5.2V7"/><path d="M6.2 7l1 13h9.6l1-13"/><path d="M10 10.6v6.4M14 10.6v6.4"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 6.4l11.2 11.2M17.6 6.4 6.4 17.6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 12.8l4.8 4.8L19.4 6.8"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 5.6 15.8 12l-6.4 6.4"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4.8M10.4 5.6 4 12l6.4 6.4"/></symbol>
+</svg>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+<symbol id="f-jiyu" viewBox="0 0 64 32" fill="currentColor" fill-rule="evenodd"><path d="M4 16C4 7.4 15 6 26 6.4 36 6.8 42.4 9.8 44 14L53 8 48 16 53 24 44 18C42.4 22.2 36 25.2 26 25.6 15 26 4 24.6 4 16ZM14.2 11.6a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Z"/></symbol>
+  <symbol id="f-bianyu" viewBox="0 0 64 32" fill="currentColor" fill-rule="evenodd"><path d="M4 16C10 13.4 16 7.4 24 4.8 32 2.6 38 8.6 42 14L52 8 47 16 52 24 42 18C38 23.4 32 29.4 24 27.2 16 24.6 10 18.6 4 16ZM14.4 11.4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Z"/></symbol>
+  <symbol id="f-guiyu" viewBox="0 0 64 32" fill="currentColor" fill-rule="evenodd"><path d="M2.5 16C3.6 10 9.4 7.2 17 7 26 6.8 38 9.4 43 14.4L51 9 47.6 16 51 23 43 17.6C38 22.6 26 25.2 17 25 9.4 24.8 3.6 22 2.5 16ZM14 8.6 15.6 4 17.4 7.8 19.8 3.8 21.6 7.6 24 4.6 26 8.4ZM2.5 16 10 17.6 9 19.6ZM17.4 12.4a1.45 1.45 0 1 1-2.9 0 1.45 1.45 0 1 1 2.9 0Z"/></symbol>
+  <symbol id="f-luyu" viewBox="0 0 64 32" fill="currentColor" fill-rule="evenodd"><path d="M3.5 16C4.6 10.4 11 8 19 8 27 8 38 11 43 14.8L51 9.6 47.6 16 51 22.4 43 17.2C38 21 27 24 19 24 11 24 4.6 21.6 3.5 16ZM14.6 9.2 16.2 4.6 18 8.4 20.6 4.2 22.4 8.2 25 5 27 8.8ZM3.5 17.2 10.2 18.4 9.4 20.2ZM16.6 12.6a1.45 1.45 0 1 1-2.9 0 1.45 1.45 0 1 1 2.9 0Z"/></symbol>
+  <symbol id="f-heiyu" viewBox="0 0 64 32" fill="currentColor" fill-rule="evenodd"><path d="M4 16C4 11.6 8 11 12 11H44C46.6 11 48 12.4 48 14.4L48 17.6C48 19.6 46.6 21 44 21H12C8 21 4 20.4 4 16ZM48 14.4C53 10 58.4 12 60 16 58.4 20 53 22 48 17.6ZM11.4 13.6a1.35 1.35 0 1 1-2.7 0 1.35 1.35 0 1 1 2.7 0Z"/></symbol>
+  <symbol id="f-qiqiao" viewBox="0 0 64 32" fill="currentColor" fill-rule="evenodd"><path d="M2 10.2C7 10.8 12 12.4 16 13.2 24 12.2 34 12.4 42 13.4L53 6.4 47.6 16 53 25.6 42 18.6C34 19.6 24 19.8 16 21 12 22 6 19.6 2 10.2ZM13 13.8a1.35 1.35 0 1 1-2.7 0 1.35 1.35 0 1 1 2.7 0Z"/></symbol>
+  <symbol id="f-makou" viewBox="0 0 64 32" fill="currentColor" fill-rule="evenodd"><path d="M3.5 16C4.6 11.4 11 10 19 10.2 27 10.4 38 11.8 43 13.8L54 4.6 48.6 16 54 27.4 43 18.2C38 20.2 27 21.6 19 21.8 11 22 4.6 20.6 3.5 16ZM12.4 13a1.3 1.3 0 1 1-2.6 0 1.3 1.3 0 1 1 2.6 0Z"/></symbol>
+  <symbol id="f-guyu" viewBox="0 0 64 32" fill="currentColor" fill-rule="evenodd"><path d="M4.5 16C5.6 11.8 12 10.6 20 10.8 28 11 38 12.2 43 14L53 6.6 47.6 16 53 25.4 43 18C38 19.8 28 21.2 20 21.4 12 21.6 5.6 20.2 4.5 16ZM13 13.4a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 1 1 2.5 0Z"/><path d="M43 14 53 6.6 47.6 16 53 25.4 43 18Z" fill-opacity=".45"/></symbol>
+  <symbol id="f-shiban" viewBox="0 0 64 32" fill="currentColor" fill-rule="evenodd"><path d="M3 16C4.2 11.4 11 9.8 19 10 27 10.2 38 11.6 43 13.6L53.6 6 48.4 16 53.6 26 43 18.2C38 20.2 27 21.6 19 21.8 11 22 4.2 20.6 3 16ZM18.2 11.6h2.2v9h-2.2zM30.2 12h2.2v8.4h-2.2zM12 13.2a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 1 1 2.5 0Z"/></symbol>
+  <symbol id="f-kuanqi" viewBox="0 0 64 32" fill="currentColor" fill-rule="evenodd"><path d="M9 16C10 12 16 9.6 23 9.8 30 10 38 11.4 43 13.6L52 7.4 47.4 16 52 24.6 43 18.2C38 20.4 30 21.6 23 21.8 16 22 10 20 9 16ZM19.6 10.6h2.2v10.6h-2.2zM29.6 10.6h2.2v10.6h-2.2zM15.4 12.8a1.3 1.3 0 1 1-2.6 0 1.3 1.3 0 1 1 2.6 0Z"/></symbol>
+</svg>
+<div id="app">
+  <div id="device">
+    <header id="topbar"></header>
+    <main id="view" role="main"></main>
+    <nav id="tabbar" aria-label="主导航"></nav>
+    <input type="file" id="filein" accept="image/*" style="display:none" aria-hidden="true" tabindex="-1">
+    <div id="toast" role="status"></div>
+    <div id="sheetMask"></div>
+    <button id="totop" data-act="totop" aria-label="回到顶部"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <div id="sheet" role="dialog" aria-modal="true"></div>
+  </div>
+</div>
+<script>
+window.__YUJI__ = {"meta":{"app":"鱼迹","slogan":"把每一次抛竿，变成下一次的判断","asOf":"2026-12-02","version":"v1","types":["spot","weather","water","species","bait","rig","catch","photo","gear","session","report","task"],"typeLabels":{"spot":"钓点","weather":"天气","water":"水情","species":"鱼种","bait":"饵料","rig":"钓组","catch":"渔获","photo":"照片","gear":"装备","session":"出击","report":"分析","task":"待办"}},"records":[{"id":"S-12","type":"session","title":"钱塘江·九堡段 · 晨钓","date":"2026-12-20","status":"计划中","tags":["计划","潮汐"],"note":"冬汛的鲈鱼，得赶潮。查了潮汐表，当天七点四十涨到七分，窗口就在那一个小时。","cover":null,"fields":{"period":"晨","start":"07:00","end":"10:30","hour":3.5,"sky":"待定","temp":"—","pressure":null,"waterTemp":null,"level":"涨","tails":0,"weight":0,"biggest":0.0},"links":{"spot":"SP-07","weather":"W-12","water":"WT-12","rig":"RG-02","baits":["BT-03"],"catches":[]}},{"id":"S-11","type":"session","title":"四岭水库·尾水 · 晨钓","date":"2026-12-13","status":"计划中","tags":["计划","溪流"],"note":"想去看看冬天的尾水还有没有光唇鱼。如果水位掉了，就改去藻溪桥下。","cover":null,"fields":{"period":"晨","start":"06:20","end":"11:00","hour":4.7,"sky":"待定","temp":"—","pressure":null,"waterTemp":null,"level":"—","tails":0,"weight":0,"biggest":0.0},"links":{"spot":"SP-06","weather":"W-11","water":"WT-11","rig":"RG-04","baits":["BT-07"],"catches":[]}},{"id":"S-10","type":"session","title":"千岛湖·界首湾 · 全天钓","date":"2026-12-06","status":"计划中","tags":["计划","船钓"],"note":"约了老周一起，船位已经订好。冬天翘嘴沉底，准备用倒钓慢慢磨，主要想找那道田埂坎的下沿。","cover":null,"fields":{"period":"全天","start":"05:40","end":"16:00","hour":10.3,"sky":"待定","temp":"—","pressure":null,"waterTemp":null,"level":"—","tails":0,"weight":0,"biggest":0.0},"links":{"spot":"SP-01","weather":"W-10","water":"WT-10","rig":"RG-02","baits":["BT-01","BT-02"],"catches":[]}},{"id":"T-01","type":"task","title":"补绑两副德州钓组","date":"2026-12-05","status":"待办","tags":["出发前"],"note":"曲柄钩只剩一副，周六去千岛湖之前得绑好。顺手把 T 尾剪短一档。","cover":null,"fields":{"done":false},"links":{}},{"id":"T-02","type":"task","title":"给纺车轮换 0.8 号 PE","date":"2026-12-04","status":"待办","tags":["装备"],"note":"旧线起毛了，顺便给泄力上油。换完在楼下试抛两下，听听有没有异响。","cover":null,"fields":{"done":false},"links":{}},{"id":"T-03","type":"task","title":"确认 12-06 的船位","date":"2026-12-03","status":"待办","tags":["计划"],"note":"老周说他那边联系船家，我这边再确认一次时间：早上五点半到湾口。","cover":null,"fields":{"done":false},"links":{}},{"id":"T-04","type":"task","title":"把 11-29 的渔获照片补进相册","date":"2026-12-03","status":"已完成","tags":["记录"],"note":"已经补进去了，九尾鲫鱼里挑了最大的一条。","cover":null,"fields":{"done":true},"links":{}},{"id":"S-09","type":"session","title":"苕溪·瓶窑老闸 · 晨钓","date":"2026-12-02","status":"进行中","tags":["进行中","晨钓"],"note":"今天早上来的，回水湾里已经有两个人。七点二十开口，到现在四尾鲫鱼、一尾鳊鱼。中午前再守一会儿。","cover":null,"fields":{"period":"晨","start":"06:10","end":null,"hour":null,"sky":"多云","temp":"8–14℃","pressure":1019,"waterTemp":9.6,"level":"退","tails":5,"weight":1.4,"biggest":0.42},"links":{"spot":"SP-02","weather":"W-09","water":"WT-09","rig":"RG-04","baits":["BT-05","BT-06"],"catches":["CK-15","CK-16"]}},{"id":"CK-15","type":"catch","title":"鲫鱼 · 4 尾","date":"2026-12-02","status":"已入护","tags":["鲫鱼","入护"],"note":"今早的，四尾都在 0.31 公斤以内。鱼护里现在养着，收竿前决定放不放。","cover":null,"fields":{"count":4,"weight":0.98,"biggest":0.31,"length":23,"time":"07:24","released":false},"links":{"session":"S-09","species":"f-jiyu","bait":"BT-05"}},{"id":"CK-16","type":"catch","title":"鳊鱼 · 1 尾","date":"2026-12-02","status":"已入护","tags":["鳊鱼","入护"],"note":"玉米正口，0.42 公斤，今年冬天第一条鳊鱼。","cover":null,"fields":{"count":1,"weight":0.42,"biggest":0.42,"length":29,"time":"08:57","released":false},"links":{"session":"S-09","species":"f-bianyu","bait":"BT-06"}},{"id":"W-09","type":"weather","date":"2026-12-02","title":"多云 · 东北风 2 级","status":"已记录","tags":["多云","晨钓"],"note":"气温回升一点，口比上周松","cover":null,"fields":{"sky":"多云","temp":"8–14℃","pressure":1019,"wind":"东北风 2 级","period":"晨","verdict":"气温回升一点，口比上周松"},"links":{"session":"S-09","spot":"SP-02"}},{"id":"WT-09","type":"water","date":"2026-12-02","title":"水温 9.6℃ · 水位退","status":"已记录","tags":["退","微浊"],"note":"水位退得慢，坑里还有鱼","cover":null,"fields":{"temp":9.6,"level":"退","clarity":"微浊","flow":"缓","note":"水位退得慢，坑里还有鱼"},"links":{"session":"S-09","spot":"SP-02"}},{"id":"RP-2026-12","type":"report","date":"2026-12-02","title":"12 月小结","status":"已生成","tags":["12 月","月报"],"cover":null,"note":"12 月只出钓了 5 尾的记录，没有收竿的场次。","fields":{"month":"2026-12","sessions":0,"tails":5,"weight":1.4,"avg":0.0,"hit":0,"hitRate":0.0,"topSpecies":"鲫鱼","topSpot":"苕溪·瓶窑老闸","bestCatch":"鳊鱼 0.42 kg","suggestion":"这个月没出海，先别急着总结，把计划排上。"},"links":{"month":"2026-12"}},{"id":"SP-02","type":"spot","title":"苕溪·瓶窑老闸","date":"2026-12-02","status":"常用","tags":["河流","缓流","老钓位"],"note":"闸口下游 300 米有一处回水湾，冬天鲫鱼扎堆在 2.5 米深的坑里。岸边有石阶，好下竿，也容易被别人占。","cover":null,"fields":{"water":"河流","where":"余杭·瓶窑","depth":"1.8–3.2 m","bank":"石砌驳岸 + 回水湾","best":"降温后第二天上午，水色微浊","drive":"车程 35 分钟","fish":["f-jiyu","f-bianyu"],"fee":"免费"},"links":{"fish":["f-jiyu","f-bianyu"]}},{"id":"f-bianyu","type":"species","title":"鳊鱼","date":"2026-12-02","status":"常见","tags":["中下层","群居"],"note":"和鲫鱼混在一起，但吃口更干脆。钓上来一条，附近通常还有一窝。","cover":null,"fields":{"latin":"Parabramis pekinensis","layer":"中下层","temp":"15–28℃","season":"5–10 月","bait":["BT-06","BT-08"],"habit":"群居，喜缓流中层","local":"苕溪、千岛湖"},"links":{"bait":["BT-06","BT-08"]}},{"id":"f-jiyu","type":"species","title":"鲫鱼","date":"2026-12-02","status":"常见","tags":["底层","全年"],"note":"冬天最靠得住的对象鱼。水温掉到 8℃ 以下就退到深坑，口变轻，浮漂只阴半目。","cover":null,"fields":{"latin":"Carassius auratus","layer":"底层","temp":"5–30℃，最适 15–25℃","season":"全年，霜降后转好","bait":["BT-05","BT-07","BT-06"],"habit":"小群活动，喜缓流与坑洼","local":"苕溪、湘湖"},"links":{"bait":["BT-05","BT-07","BT-06"]}},{"id":"BT-05","type":"bait","title":"红虫拉饵","date":"2026-12-02","status":"在用","tags":["台钓","鲫鱼"],"note":"冬天的主力。开饵水比 1:1，多打几下出丝，拉出来的饵球小一点更好入口。","cover":null,"fields":{"kind":"活饵拉饵","spec":"红虫 + 状态粉","target":["f-jiyu"],"depth":"底层","hook":"4 号袖钩","use":"低水温、轻口"},"links":{"target":["f-jiyu"]}},{"id":"RG-04","type":"rig","title":"台钓悬坠双钩","date":"2026-12-02","status":"常用","tags":["台钓","灵敏"],"note":"调四钓二，冬天改调二钓二。双钩一上一下，兼顾底和离底。","cover":null,"fields":{"structure":"0.8 主线 + 0.4 子线 + 4 号袖钩 ×2","line":"1.5 号主线 / 0.6 号子线","target":["f-jiyu","f-bianyu"],"scene":"缓流、静水、底钓","key":"子线长度 20 cm 对折，钩距 2 目"},"links":{"target":["f-jiyu","f-bianyu"]}},{"id":"E-02","type":"gear","title":"台钓竿 4.5m","date":"2026-12-02","status":"在用","tags":["竿","台钓"],"note":"用了三年，第二节有一道细划痕，不影响使用。冬天钓鲫鱼就靠它。","cover":null,"fields":{"kind":"并继台钓竿","spec":"4.5 m／37 调","bought":"2022-10","weight":"146 g","use":"鲫鱼、鳊鱼，缓流守钓"},"links":{}},{"id":"E-03","type":"gear","title":"纺车轮 3000 型","date":"2026-12-02","status":"在用","tags":["轮"],"note":"泄力有点涩，打算换 0.8 号 PE 的时候一起上油。","cover":null,"fields":{"kind":"纺车轮","spec":"3000 型／5.2:1","bought":"2023-06","weight":"248 g","use":"配 2.1m 路亚竿"},"links":{}},{"id":"E-04","type":"gear","title":"PE 线 0.8 号","date":"2026-12-02","status":"在用","tags":["线"],"note":"上一卷用了两年，起毛了。这次换新线顺便把前导结重新学一遍。","cover":null,"fields":{"kind":"编织线","spec":"0.8 号／150 m／8 编","bought":"2025-05","weight":"—","use":"路亚主线"},"links":{}},{"id":"RP-2026-11","type":"report","date":"2026-11-30","title":"11 月小结","status":"已生成","tags":["11 月","月报"],"cover":null,"note":"11 月出钓 4 场，40 尾、6.87 公斤，平均每次 10.0 尾。钓得最多的是马口鱼。天目溪·藻溪桥下贡献最大。","fields":{"month":"2026-11","sessions":4,"tails":40,"weight":6.87,"avg":10.0,"hit":4,"hitRate":100.0,"topSpecies":"马口鱼","topSpot":"天目溪·藻溪桥下","bestCatch":"翘嘴鲌 0.72 kg","suggestion":"平均 10.0 尾是今年较好的一段，把当天的水温和饵记全；图鉴还差 1 种，换水层试试。"},"links":{"month":"2026-11"}},{"id":"S-08","type":"session","title":"湘湖·杨公堤外 · 夜钓","date":"2026-11-29","status":"已完成","tags":["夜钓","低水温"],"note":"阴天，堤上没人。八点半到十点是窗口，钓了九尾鲫鱼，最大的一条 0.38 公斤。十点半风起来就收了。","cover":"weather_overcast","fields":{"period":"夜","start":"18:20","end":"22:40","hour":4.3,"sky":"阴","temp":"9–13℃","pressure":1026,"waterTemp":10.8,"level":"平","tails":10,"weight":2.7,"biggest":0.42},"links":{"spot":"SP-05","weather":"W-08","water":"WT-08","rig":"RG-04","baits":["BT-05"],"catches":["CK-13","CK-14"]}},{"id":"CK-13","type":"catch","title":"鲫鱼 · 9 尾","date":"2026-11-29","status":"已放流","tags":["鲫鱼","放流"],"note":"九尾，最大 0.38 公斤、24 厘米。八点半到十点连着有口，之后全停。","cover":"catch_crucian","fields":{"count":9,"weight":2.28,"biggest":0.38,"length":24,"time":"20:52","released":true},"links":{"session":"S-08","species":"f-jiyu","bait":"BT-05"}},{"id":"CK-14","type":"catch","title":"翘嘴鲌 · 1 尾","date":"2026-11-29","status":"已放流","tags":["翘嘴鲌","放流"],"note":"挂着玉米上来的，运气。四十多厘米，拍照放流。","cover":null,"fields":{"count":1,"weight":0.42,"biggest":0.42,"length":41,"time":"21:30","released":true},"links":{"session":"S-08","species":"f-qiqiao","bait":"BT-01"}},{"id":"W-08","type":"weather","date":"2026-11-29","title":"阴 · 西北风 2 级","status":"已归档","tags":["阴","夜钓"],"note":"降温前夜，鱼吃口积极","cover":null,"fields":{"sky":"阴","temp":"9–13℃","pressure":1026,"wind":"西北风 2 级","period":"夜","verdict":"降温前夜，鱼吃口积极"},"links":{"session":"S-08","spot":"SP-05"}},{"id":"WT-08","type":"water","date":"2026-11-29","title":"水温 10.8℃ · 水位平","status":"已归档","tags":["平","清"],"note":"水温掉到 11℃ 以下，鱼退到 2.5 米","cover":null,"fields":{"temp":10.8,"level":"平","clarity":"清","flow":"静","note":"水温掉到 11℃ 以下，鱼退到 2.5 米"},"links":{"session":"S-08","spot":"SP-05"}},{"id":"PH-04","type":"photo","title":"阴天的湘湖","date":"2026-11-29","status":"已归档","tags":["天气","阴天"],"note":"云压得很低，水面被风吹出细密的波纹。这种天反而好钓。","cover":"weather_overcast","fields":{"file":"weather_overcast","thumb":"weather_overcast_t","refType":"session","ref":"S-08","spot":"SP-05"},"links":{"ref":"S-08","spot":"SP-05"}},{"id":"PH-06","type":"photo","title":"抄网里的鲫鱼","date":"2026-11-29","status":"已归档","tags":["渔获","鲫鱼"],"note":"0.38 公斤，鳞片是金铜色的。灯打着拍，颜色有点偏暖。","cover":"catch_crucian","fields":{"file":"catch_crucian","thumb":"catch_crucian_t","refType":"catch","ref":"CK-13","spot":"SP-05"},"links":{"ref":"CK-13","spot":"SP-05"}},{"id":"SP-05","type":"spot","title":"湘湖·杨公堤外","date":"2026-11-29","status":"常用","tags":["城市湖","夜钓","近"],"note":"下班能去的那种钓点。堤外水深 2 米，路灯照不到的地方鲫鱼更大。夜里十点后基本没人。","cover":"weather_overcast","fields":{"water":"湖泊","where":"萧山·湘湖","depth":"1.5–2.8 m","bank":"石堤 + 草边","best":"入夜后 1 小时到 22:30","drive":"车程 25 分钟","fish":["f-jiyu","f-bianyu","f-qiqiao"],"fee":"免费"},"links":{"fish":["f-jiyu","f-bianyu","f-qiqiao"]}},{"id":"RG-02","type":"rig","title":"倒钓钓组","date":"2026-11-29","status":"常用","tags":["路亚","轻口"],"note":"钩在上、铅在下，原地抖。冬天鱼不爱动，这个最省它力气。","cover":null,"fields":{"structure":"倒钓钩 + 8cm 软虫 + 7g 倒钓铅","line":"0.8 号 PE + 2.5 号前导","target":["f-luyu","f-guiyu"],"scene":"深水、结构边缘、低活性","key":"钩距铅 25–30 cm，线要绷但别拉走铅"},"links":{"target":["f-luyu","f-guiyu"]}},{"id":"E-05","type":"gear","title":"偏光镜","date":"2026-11-29","status":"在用","tags":["配件","安全"],"note":"阴天也戴。能看清水下的结构，比什么探鱼器都便宜。","cover":null,"fields":{"kind":"偏光镜","spec":"灰片／UV400","bought":"2024-07","weight":"28 g","use":"白天看水、护眼"},"links":{}},{"id":"E-08","type":"gear","title":"抄网 2.4m","date":"2026-11-29","status":"待修","tags":["配件"],"note":"网圈接口的螺丝滑丝了，中鱼后一用力就歪。得换个接头。","cover":null,"fields":{"kind":"抄网","spec":"2.4 m／40 cm 网圈","bought":"2022-04","weight":"640 g","use":"起鱼，尤其大个体"},"links":{}},{"id":"S-07","type":"session","title":"四岭水库·尾水 · 晨钓","date":"2026-11-22","status":"已完成","tags":["溪流","石滩"],"note":"尾水乱石滩，光唇鱼贴着石头背流面。蚯蚓顺着缝送下去，浮漂一顿就提，八尾都是这么来的。","cover":"gear_box","fields":{"period":"晨","start":"06:40","end":"11:10","hour":4.5,"sky":"多云","temp":"11–17℃","pressure":1025,"waterTemp":11.4,"level":"平","tails":8,"weight":0.72,"biggest":0.14},"links":{"spot":"SP-06","weather":"W-07","water":"WT-07","rig":"RG-04","baits":["BT-07"],"catches":["CK-12"]}},{"id":"CK-12","type":"catch","title":"光唇鱼 · 8 尾","date":"2026-11-22","status":"已放流","tags":["光唇鱼（溪石斑）","放流"],"note":"都贴着石头背流面，浮漂一顿就提。最大的 14 厘米。","cover":null,"fields":{"count":8,"weight":0.72,"biggest":0.14,"length":14,"time":"07:48","released":true},"links":{"session":"S-07","species":"f-shiban","bait":"BT-07"}},{"id":"W-07","type":"weather","date":"2026-11-22","title":"多云 · 东风 1 级","status":"已归档","tags":["多云","晨钓"],"note":"冷高压控制，稳","cover":null,"fields":{"sky":"多云","temp":"11–17℃","pressure":1025,"wind":"东风 1 级","period":"晨","verdict":"冷高压控制，稳"},"links":{"session":"S-07","spot":"SP-06"}},{"id":"WT-07","type":"water","date":"2026-11-22","title":"水温 11.4℃ · 水位平","status":"已归档","tags":["平","清"],"note":"水位稳定了四天","cover":null,"fields":{"temp":11.4,"level":"平","clarity":"清","flow":"缓","note":"水位稳定了四天"},"links":{"session":"S-07","spot":"SP-06"}},{"id":"PH-08","type":"photo","title":"钓箱里的分格","date":"2026-11-22","status":"已归档","tags":["装备","收纳"],"note":"铅坠、浮漂、备线，永远乱着。想收拾，一直没收拾。","cover":"gear_box","fields":{"file":"gear_box","thumb":"gear_box_t","refType":"session","ref":"S-07","spot":"SP-06"},"links":{"ref":"S-07","spot":"SP-06"}},{"id":"SP-06","type":"spot","title":"四岭水库·尾水","date":"2026-11-22","status":"偶去","tags":["山塘","清水","石滩"],"note":"尾水一片乱石，水清得能看见底。光唇鱼贴在石头背流面，蚯蚓顺着石头缝往下送。","cover":"gear_box","fields":{"water":"山塘水库","where":"余杭·四岭","depth":"0.4–1.6 m","bank":"乱石滩 + 涓流","best":"水位稳定三天以上","drive":"车程 1 小时 20 分","fish":["f-shiban","f-makou"],"fee":"免费"},"links":{"fish":["f-shiban","f-makou"]}},{"id":"f-shiban","type":"species","title":"光唇鱼（溪石斑）","date":"2026-11-22","status":"少见","tags":["溪流","底层"],"note":"贴着石头的背流面，蚯蚓顺着缝送下去，浮漂一顿就提。","cover":null,"fields":{"latin":"Acrossocheilus fasciatus","layer":"底层","temp":"14–24℃","season":"4–11 月","bait":["BT-07"],"habit":"吸食石面附着物，机警","local":"四岭水库尾水"},"links":{"bait":["BT-07"]}},{"id":"BT-07","type":"bait","title":"蚯蚓","date":"2026-11-22","status":"在用","tags":["万能","溪流"],"note":"溪流里最省事的一种。掐一小段，钩尖留一点在钩门外。","cover":null,"fields":{"kind":"活饵","spec":"红蚯蚓／单条掐段","target":["f-shiban","f-jiyu"],"depth":"底层","hook":"3 号伊豆","use":"清水溪流、乱石滩"},"links":{"target":["f-shiban","f-jiyu"]}},{"id":"E-06","type":"gear","title":"钓箱 32L","date":"2026-11-22","status":"在用","tags":["收纳"],"note":"军绿色，摔过几次。分格里常年塞着铅坠、浮漂和两卷备线。","cover":"gear_box","fields":{"kind":"钓箱","spec":"32 L／带靠背","bought":"2021-09","weight":"4.2 kg（空）","use":"台钓出行，兼作凳子"},"links":{}},{"id":"E-10","type":"gear","title":"溪流竿 3.6m（旧）","date":"2026-11-22","status":"退役","tags":["竿"],"note":"第一节断在四岭。留着了，等哪天想修再修。","cover":null,"fields":{"kind":"溪流竿","spec":"3.6 m／软调","bought":"2019-05","weight":"98 g","use":"已退役，备用零件"},"links":{}},{"id":"S-06","type":"session","title":"天目溪·藻溪桥下 · 午钓","date":"2026-11-15","status":"已完成","tags":["溪流","微物"],"note":"溪水很清，能看见马口在追亮片。十二尾马口、五尾宽鳍鱲，都是小个体，全部放流。","cover":"spot_river_stream","fields":{"period":"午","start":"11:20","end":"15:50","hour":4.5,"sky":"晴","temp":"15–22℃","pressure":1020,"waterTemp":13.2,"level":"平","tails":17,"weight":0.6,"biggest":0.06},"links":{"spot":"SP-08","weather":"W-06","water":"WT-06","rig":"RG-07","baits":["BT-09"],"catches":["CK-10","CK-11"]}},{"id":"CK-10","type":"catch","title":"马口鱼 · 12 尾","date":"2026-11-15","status":"已放流","tags":["马口鱼","放流"],"note":"白浪后面截口，十二尾，最大的 6 厘米。全放了。","cover":null,"fields":{"count":12,"weight":0.48,"biggest":0.06,"length":6,"time":"12:40","released":true},"links":{"session":"S-06","species":"f-makou","bait":"BT-09"}},{"id":"CK-11","type":"catch","title":"宽鳍鱲 · 5 尾","date":"2026-11-15","status":"已放流","tags":["宽鳍鱲","放流"],"note":"和马口混在一起，颜色比马口杂，个头更小。","cover":null,"fields":{"count":5,"weight":0.12,"biggest":0.03,"length":5,"time":"13:22","released":true},"links":{"session":"S-06","species":"f-kuanqi","bait":"BT-09"}},{"id":"W-06","type":"weather","date":"2026-11-15","title":"晴 · 北风 2 级","status":"已归档","tags":["晴","午钓"],"note":"水清见底，鱼靠视觉觅食","cover":null,"fields":{"sky":"晴","temp":"15–22℃","pressure":1020,"wind":"北风 2 级","period":"午","verdict":"水清见底，鱼靠视觉觅食"},"links":{"session":"S-06","spot":"SP-08"}},{"id":"WT-06","type":"water","date":"2026-11-15","title":"水温 13.2℃ · 水位平","status":"已归档","tags":["平","清"],"note":"秋末水温低，鱼集中在跌水下方","cover":null,"fields":{"temp":13.2,"level":"平","clarity":"清","flow":"急","note":"秋末水温低，鱼集中在跌水下方"},"links":{"session":"S-06","spot":"SP-08"}},{"id":"PH-07","type":"photo","title":"藻溪桥下的跌水","date":"2026-11-15","status":"精选","tags":["钓点","溪流"],"note":"白浪后面就是马口的窝。站在石头上抛，脚下是滑的。","cover":"spot_river_stream","fields":{"file":"spot_river_stream","thumb":"spot_river_stream_t","refType":"session","ref":"S-06","spot":"SP-08"},"links":{"ref":"S-06","spot":"SP-08"}},{"id":"SP-08","type":"spot","title":"天目溪·藻溪桥下","date":"2026-11-15","status":"偶去","tags":["溪流","急流","微物"],"note":"桥下有一段跌水，白浪后面的缓流区全是马口。2.5 克亮片顺流抛、逆流收。","cover":"spot_river_stream","fields":{"water":"溪流","where":"临安·藻溪","depth":"0.3–1.2 m","bank":"卵石 + 跌水","best":"秋末水清、午后有斜光","drive":"车程 1 小时 30 分","fish":["f-makou","f-kuanqi"],"fee":"免费"},"links":{"fish":["f-makou","f-kuanqi"]}},{"id":"f-kuanqi","type":"species","title":"宽鳍鱲","date":"2026-11-15","status":"偶见","tags":["溪流","中上层"],"note":"和马口一起出现，但更小、更花。微物亮片常常连着上。","cover":null,"fields":{"latin":"Zacco platypus","layer":"中上层","temp":"12–26℃","season":"4–11 月","bait":["BT-09"],"habit":"群游溪流浅滩，抢食","local":"天目溪"},"links":{"bait":["BT-09"]}},{"id":"f-makou","type":"species","title":"马口鱼","date":"2026-11-15","status":"常见","tags":["溪流","中上层"],"note":"溪流里最给面子的鱼。逆流收线，它会在白浪后面截口。","cover":null,"fields":{"latin":"Opsariichthys bidens","layer":"中上层","temp":"12–24℃","season":"3–6 月、9–11 月","bait":["BT-09"],"habit":"群聚急流，抢食凶","local":"天目溪"},"links":{"bait":["BT-09"]}},{"id":"BT-09","type":"bait","title":"微物亮片 2.5g 金","date":"2026-11-15","status":"在用","tags":["路亚","溪流"],"note":"只比指甲盖大一点。顺流抛、逆流收，马口会追着咬。","cover":null,"fields":{"kind":"金属亮片","spec":"2.5 g／2.8 cm","target":["f-makou","f-kuanqi"],"depth":"中上层","hook":"10 号单钩","use":"溪流微物、浅滩"},"links":{"target":["f-makou","f-kuanqi"]}},{"id":"RG-07","type":"rig","title":"溪流微物单钩","date":"2026-11-15","status":"常用","tags":["路亚","微物"],"note":"1.5 克铅头 + 单钩，抛得准比抛得远重要。溪里鱼小，单钩好摘。","cover":null,"fields":{"structure":"1.5g 铅头钩 + 2.8cm 软虫／微物亮片","line":"0.4 号 PE + 1.5 号前导","target":["f-makou","f-kuanqi"],"scene":"溪流浅滩、跌水下方","key":"短竿短投，落点压在白浪后"},"links":{"target":["f-makou","f-kuanqi"]}},{"id":"S-05","type":"session","title":"富春江·东洲沙 · 晨钓","date":"2026-11-08","status":"已完成","tags":["走水","路亚"],"note":"沙洲尾部水色由浑转清，翘嘴就在流线交界处。米诺慢收，五尾都在同一个位置上的。","cover":"tackle_flatlay","fields":{"period":"晨","start":"05:30","end":"10:00","hour":4.5,"sky":"阴","temp":"14–19℃","pressure":1023,"waterTemp":16.8,"level":"退","tails":5,"weight":2.85,"biggest":0.72},"links":{"spot":"SP-04","weather":"W-05","water":"WT-05","rig":"RG-03","baits":["BT-03","BT-01"],"catches":["CK-09"]}},{"id":"CK-09","type":"catch","title":"翘嘴鲌 · 5 尾","date":"2026-11-08","status":"已放流","tags":["翘嘴鲌","放流"],"note":"米诺慢收，五尾都在同一个流线交界处。最大 0.72 公斤。","cover":null,"fields":{"count":5,"weight":2.85,"biggest":0.72,"length":48,"time":"06:05","released":true},"links":{"session":"S-05","species":"f-qiqiao","bait":"BT-03"}},{"id":"W-05","type":"weather","date":"2026-11-08","title":"阴 · 西北风 3 级","status":"已归档","tags":["阴","晨钓"],"note":"阴天风大，鱼的活性反而高","cover":null,"fields":{"sky":"阴","temp":"14–19℃","pressure":1023,"wind":"西北风 3 级","period":"晨","verdict":"阴天风大，鱼的活性反而高"},"links":{"session":"S-05","spot":"SP-04"}},{"id":"WT-05","type":"water","date":"2026-11-08","title":"水温 16.8℃ · 水位退","status":"已归档","tags":["退","微浊"],"note":"退潮后清水带明显","cover":null,"fields":{"temp":16.8,"level":"退","clarity":"微浊","flow":"缓","note":"退潮后清水带明显"},"links":{"session":"S-05","spot":"SP-04"}},{"id":"PH-03","type":"photo","title":"出门前的摊","date":"2026-11-08","status":"已归档","tags":["钓具","出发前"],"note":"每次出门前都要摊一次，看看缺什么。这次忘了带剪线钳的备用刀片。","cover":"tackle_flatlay","fields":{"file":"tackle_flatlay","thumb":"tackle_flatlay_t","refType":"session","ref":"S-05","spot":"SP-04"},"links":{"ref":"S-05","spot":"SP-04"}},{"id":"SP-04","type":"spot","title":"富春江·东洲沙","date":"2026-11-08","status":"常用","tags":["江","沙底","走水"],"note":"沙洲尾部有一条清水带，走水不猛。翘嘴在沙坎外侧巡游，米诺抛到流线交界处慢收。","cover":null,"fields":{"water":"江","where":"富阳·东洲","depth":"3–9 m","bank":"沙洲 + 卵石","best":"退潮后 1 小时，水色由浑转清","drive":"车程 1 小时","fish":["f-qiqiao"],"fee":"免费"},"links":{"fish":["f-qiqiao"]}},{"id":"BT-02","type":"bait","title":"VIB 10g 珠光","date":"2026-11-08","status":"在用","tags":["路亚","深水"],"note":"走水时用它压水层，比亮片稳。缺点是容易挂底。","cover":null,"fields":{"kind":"震动饵","spec":"10 g／6 cm","target":["f-qiqiao"],"depth":"中下层","hook":"原厂三本","use":"深水区、走水时搜索"},"links":{"target":["f-qiqiao"]}},{"id":"BT-03","type":"bait","title":"米诺 9cm 悬停","date":"2026-11-08","status":"在用","tags":["路亚","结构"],"note":"悬停型，抽一下停两秒。鲈鱼就是在停的那两秒咬的。","cover":null,"fields":{"kind":"硬饵","spec":"9 cm／11 g／悬停 1.5 m","target":["f-qiqiao","f-luyu"],"depth":"中上层","hook":"6 号三本","use":"贴结构、桥墩、沙坎"},"links":{"target":["f-qiqiao","f-luyu"]}},{"id":"BT-08","type":"bait","title":"野战蓝鲫（腥香）","date":"2026-11-08","status":"缺货","tags":["台钓","商品饵"],"note":"剩三分之一袋，得补。和红虫拉饵轮着用，鱼口慢的时候换它会有一口。","cover":null,"fields":{"kind":"粉饵","spec":"腥香／水比 1:0.9","target":["f-jiyu","f-bianyu"],"depth":"底层","hook":"4 号袖钩","use":"常规台钓"},"links":{"target":["f-jiyu","f-bianyu"]}},{"id":"RG-03","type":"rig","title":"亮片直连","date":"2026-11-08","status":"常用","tags":["路亚","远投"],"note":"主线—8 字环—亮片，最简单的组合。投得远，换饵也快。","cover":null,"fields":{"structure":"8 字环 + 亮片（可加旋转别针）","line":"1.0 号 PE + 3 号前导","target":["f-qiqiao"],"scene":"大水面、远投搜索","key":"前导留 60 cm，防止 PE 被磨断"},"links":{"target":["f-qiqiao"]}},{"id":"E-01","type":"gear","title":"路亚竿 2.1m ML","date":"2026-11-08","status":"在用","tags":["竿","路亚"],"note":"调性偏快，抛 7 克亮片最舒服。竿梢在车里被压弯过一次，现在还有一点记忆。","cover":"tackle_flatlay","fields":{"kind":"直柄路亚竿","spec":"2.1 m／ML／快调","bought":"2024-03","weight":"118 g","use":"翘嘴、鲈鱼、小饵远投"},"links":{}},{"id":"E-09","type":"gear","title":"雨衣（分体）","date":"2026-11-08","status":"在用","tags":["服装"],"note":"阴天出门必带。江南的雨说来就来，湿一次能记一整个冬天。","cover":null,"fields":{"kind":"分体雨衣","spec":"PU 涂层／藏青","bought":"2023-03","weight":"520 g","use":"雨天、船上挡风"},"links":{}},{"id":"RP-2026-10","type":"report","date":"2026-10-30","title":"10 月小结","status":"已生成","tags":["10 月","月报"],"cover":null,"note":"10 月出钓 3 场，9 尾、7.98 公斤，平均每次 3.0 尾。钓得最多的是翘嘴鲌。千岛湖·界首湾贡献最大。","fields":{"month":"2026-10","sessions":3,"tails":9,"weight":7.98,"avg":3.0,"hit":2,"hitRate":66.7,"topSpecies":"翘嘴鲌","topSpot":"千岛湖·界首湾","bestCatch":"乌鳢 1.95 kg","suggestion":"有空军的场次，出发前先确认水位与风向，别只凭手感挑日子；平均 3.0 尾偏低，下次把时间压在窗口期，别全天守；图鉴还差 1 种，换水层试试。"},"links":{"month":"2026-10"}},{"id":"S-04","type":"session","title":"青山湖·南岸芦苇荡 · 晨钓","date":"2026-10-25","status":"已完成","tags":["草区","路亚"],"note":"本来是去打黑的。雷蛙没带，用软虫在草洞边上跳，第二竿就中了一条 1.95 公斤的黑鱼，遛了三分钟。","cover":"water_reeds","fields":{"period":"晨","start":"06:00","end":"11:30","hour":5.5,"sky":"晴","temp":"16–24℃","pressure":1016,"waterTemp":19.4,"level":"平","tails":3,"weight":3.82,"biggest":1.95},"links":{"spot":"SP-03","weather":"W-04","water":"WT-04","rig":"RG-01","baits":["BT-04"],"catches":["CK-07","CK-08"]}},{"id":"CK-07","type":"catch","title":"乌鳢 · 2 尾","date":"2026-10-25","status":"已入护","tags":["乌鳢（黑鱼）","入护"],"note":"大的一条 1.95 公斤、62 厘米，在草洞边咬的。遛的时候往芦苇里钻了两次，硬顶出来的。","cover":"water_reeds","fields":{"count":2,"weight":3.2,"biggest":1.95,"length":62,"time":"06:37","released":false},"links":{"session":"S-04","species":"f-heiyu","bait":"BT-04"}},{"id":"CK-08","type":"catch","title":"鳜鱼 · 1 尾","date":"2026-10-25","status":"已入护","tags":["鳜鱼","入护"],"note":"600 克左右，贴在石缝口。第一下就把它从障碍里拽出来了。","cover":null,"fields":{"count":1,"weight":0.62,"biggest":0.62,"length":31,"time":"09:15","released":false},"links":{"session":"S-04","species":"f-guiyu","bait":"BT-04"}},{"id":"W-04","type":"weather","date":"2026-10-25","title":"晴 · 东风 2 级","status":"已归档","tags":["晴","晨钓"],"note":"晴天升温，草洞里有鱼","cover":null,"fields":{"sky":"晴","temp":"16–24℃","pressure":1016,"wind":"东风 2 级","period":"晨","verdict":"晴天升温，草洞里有鱼"},"links":{"session":"S-04","spot":"SP-03"}},{"id":"WT-04","type":"water","date":"2026-10-25","title":"水温 19.4℃ · 水位平","status":"已归档","tags":["平","清"],"note":"芦苇根下能看见底","cover":null,"fields":{"temp":19.4,"level":"平","clarity":"清","flow":"静","note":"芦苇根下能看见底"},"links":{"session":"S-04","spot":"SP-03"}},{"id":"PH-05","type":"photo","title":"南岸的芦苇","date":"2026-10-25","status":"精选","tags":["水情","芦苇"],"note":"水清得能看见底下的枯枝。黑鱼就守在右边那个草洞。","cover":"water_reeds","fields":{"file":"water_reeds","thumb":"water_reeds_t","refType":"session","ref":"S-04","spot":"SP-03"},"links":{"ref":"S-04","spot":"SP-03"}},{"id":"SP-03","type":"spot","title":"青山湖·南岸芦苇荡","date":"2026-10-25","status":"常用","tags":["湖泊","浅滩","草洞"],"note":"南岸整片芦苇，中间有几个被钓友趟出来的草洞。黑鱼在洞口伏击，雷蛙走水面的响动最容易激怒它。","cover":"water_reeds","fields":{"water":"湖泊","where":"临安·青山湖","depth":"0.6–2.0 m","bank":"芦苇滩 + 淤泥底","best":"晴天中午，水温 18℃ 以上","drive":"车程 50 分钟","fish":["f-heiyu","f-guiyu"],"fee":"免费（禁钓期 4–6 月）"},"links":{"fish":["f-heiyu","f-guiyu"]}},{"id":"f-guiyu","type":"species","title":"鳜鱼","date":"2026-10-25","status":"少见","tags":["底层","结构"],"note":"只吃活物。软虫贴底跳，让它以为有东西逃。中钩后往石头缝里钻，线要顶住。","cover":null,"fields":{"latin":"Siniperca chuatsi","layer":"底层","temp":"18–28℃","season":"5–10 月","bait":["BT-04"],"habit":"伏击型，藏在石缝与草洞","local":"青山湖"},"links":{"bait":["BT-04"]}},{"id":"f-heiyu","type":"species","title":"乌鳢（黑鱼）","date":"2026-10-25","status":"少见","tags":["中上层","草区"],"note":"护崽期会攻击任何靠近的东西。雷蛙走水面，停顿那一下最容易炸水。","cover":null,"fields":{"latin":"Channa argus","layer":"中上层","temp":"18–30℃","season":"6–9 月","bait":["BT-10","BT-04"],"habit":"守着草洞，能憋气","local":"青山湖南岸"},"links":{"bait":["BT-10","BT-04"]}},{"id":"BT-04","type":"bait","title":"软虫 T 尾 3 寸","date":"2026-10-25","status":"在用","tags":["路亚","底层"],"note":"配德州钓组，跳底。黑鱼和鳜鱼都吃，挂底损失也小。","cover":null,"fields":{"kind":"软饵","spec":"3 寸／南瓜色","target":["f-heiyu","f-guiyu"],"depth":"底层","hook":"2/0 曲柄钩","use":"草区、石缝，防挂"},"links":{"target":["f-heiyu","f-guiyu"]}},{"id":"BT-10","type":"bait","title":"雷蛙","date":"2026-10-25","status":"待试","tags":["路亚","打黑"],"note":"买回来还没开过光。等明年五月芦苇长起来，去南岸打黑。","cover":null,"fields":{"kind":"水面拟饵","spec":"5.5 cm／12 g","target":["f-heiyu"],"depth":"水面","hook":"双钩隐藏","use":"重草区、浮萍"},"links":{"target":["f-heiyu"]}},{"id":"RG-01","type":"rig","title":"德州钓组","date":"2026-10-25","status":"常用","tags":["路亚","防挂"],"note":"挡豆—铅—挡珠—曲柄钩—软虫。铅可以滑动，鱼咬住后不容易吐。","cover":null,"fields":{"structure":"挡豆 3.5g 铅 挡珠 2/0 曲柄钩 T尾","line":"1.0 号 PE + 3 号前导","target":["f-heiyu","f-guiyu"],"scene":"草洞、石缝、乱石底","key":"铅要能自由滑动，钩尖埋在软虫背面"},"links":{"target":["f-heiyu","f-guiyu"]}},{"id":"RG-06","type":"rig","title":"雷蛙钓组","date":"2026-10-25","status":"备用","tags":["路亚","水面"],"note":"重草区专用。PE 线要粗，中鱼后直接把人往后带，不给它钻草的机会。","cover":null,"fields":{"structure":"雷蛙 + 4/0 双钩","line":"3.0 号 PE（不用前导）","target":["f-heiyu"],"scene":"浮萍、芦苇、重草","key":"蛙身要软，钩尖朝上不挂草"},"links":{"target":["f-heiyu"]}},{"id":"S-13","type":"session","title":"湘湖·杨公堤外 · 晨钓","date":"2026-10-18","status":"已完成","tags":["空军","小雨"],"note":"空手回来的一次。到的时候有人在昨天的位置上打了重窝，钓了一个半小时没口，风也起来了，索性收了。","cover":null,"fields":{"period":"晨","start":"06:30","end":"08:04","hour":1.6,"sky":"小雨","temp":"13–17℃","pressure":1009,"waterTemp":18.6,"level":"涨","tails":0,"weight":0,"biggest":0.0},"links":{"spot":"SP-05","weather":"W-13","water":"WT-13","rig":"RG-04","baits":["BT-05"],"catches":[]}},{"id":"W-13","type":"weather","date":"2026-10-18","title":"小雨 · 东南风 3 级","status":"已归档","tags":["小雨","晨钓"],"note":"下雨气压低，加上重窝，没戏","cover":null,"fields":{"sky":"小雨","temp":"13–17℃","pressure":1009,"wind":"东南风 3 级","period":"晨","verdict":"下雨气压低，加上重窝，没戏"},"links":{"session":"S-13","spot":"SP-05"}},{"id":"WT-13","type":"water","date":"2026-10-18","title":"水温 18.6℃ · 水位涨","status":"已归档","tags":["涨","浑"],"note":"雨把岸边泥水冲下来了","cover":null,"fields":{"temp":18.6,"level":"涨","clarity":"浑","flow":"缓","note":"雨把岸边泥水冲下来了"},"links":{"session":"S-13","spot":"SP-05"}},{"id":"S-03","type":"session","title":"千岛湖·界首湾 · 全天钓","date":"2026-10-11","status":"已完成","tags":["船钓","大水面"],"note":"五点半到湾口，雾还没散。六点二十第一尾翘嘴在船边炸水，四尾都在那道田埂坎上。中午停口，两点后又有一阵。","cover":"hero_dawn_lake","fields":{"period":"全天","start":"06:10","end":"15:40","hour":9.5,"sky":"晴","temp":"17–25℃","pressure":1021,"waterTemp":22.8,"level":"退","tails":6,"weight":4.16,"biggest":1.1},"links":{"spot":"SP-01","weather":"W-03","water":"WT-03","rig":"RG-03","baits":["BT-01","BT-02"],"catches":["CK-05","CK-06"]}},{"id":"CK-05","type":"catch","title":"翘嘴鲌 · 4 尾","date":"2026-10-11","status":"已入护","tags":["翘嘴鲌","入护"],"note":"最大一尾 1.10 公斤，56 厘米。都在田埂坎的下沿，亮片沉到三米后匀收。","cover":"catch_qiqiao","fields":{"count":4,"weight":3.3,"biggest":1.1,"length":56,"time":"06:22","released":false},"links":{"session":"S-03","species":"f-qiqiao","bait":"BT-01"}},{"id":"CK-06","type":"catch","title":"鳊鱼 · 2 尾","date":"2026-10-11","status":"已放流","tags":["鳊鱼","放流"],"note":"亮片正口，纯属撞上。","cover":null,"fields":{"count":2,"weight":0.86,"biggest":0.46,"length":26,"time":"11:08","released":true},"links":{"session":"S-03","species":"f-bianyu","bait":"BT-01"}},{"id":"W-03","type":"weather","date":"2026-10-11","title":"晴 · 北风 1 级","status":"已归档","tags":["晴","全天钓"],"note":"晨雾散后有窗口，正午停口","cover":null,"fields":{"sky":"晴","temp":"17–25℃","pressure":1021,"wind":"北风 1 级","period":"全天","verdict":"晨雾散后有窗口，正午停口"},"links":{"session":"S-03","spot":"SP-01"}},{"id":"WT-03","type":"water","date":"2026-10-11","title":"水温 22.8℃ · 水位退","status":"已归档","tags":["退","清"],"note":"水库在放水，水位一天降了 8 cm","cover":null,"fields":{"temp":22.8,"level":"退","clarity":"清","flow":"静","note":"水库在放水，水位一天降了 8 cm"},"links":{"session":"S-03","spot":"SP-01"}},{"id":"PH-01","type":"photo","title":"雾散之前的界首湾","date":"2026-10-11","status":"精选","tags":["水面","清晨"],"note":"六点零五分，雾还贴在水面上。这根插在泥里的旧竿架是别人留下的，我拿来当了参照。","cover":"hero_dawn_lake","fields":{"file":"hero_dawn_lake","thumb":"hero_dawn_lake_t","refType":"session","ref":"S-03","spot":"SP-01"},"links":{"ref":"S-03","spot":"SP-01"}},{"id":"PH-02","type":"photo","title":"今天最大的一尾翘嘴","date":"2026-10-11","status":"精选","tags":["渔获","翘嘴"],"note":"1.10 公斤、56 厘米。托着拍了一张就入护了。","cover":"catch_qiqiao","fields":{"file":"catch_qiqiao","thumb":"catch_qiqiao_t","refType":"catch","ref":"CK-05","spot":"SP-01"},"links":{"ref":"CK-05","spot":"SP-01"}},{"id":"SP-01","type":"spot","title":"千岛湖·界首湾","date":"2026-10-11","status":"常用","tags":["水库","深水","大水面"],"note":"湾口以东有一片淹没的旧田埂，水深从 6 米陡降到 28 米，翘嘴常在这道坎上追小鱼。船位要提前一天订。","cover":"hero_dawn_lake","fields":{"water":"水库","where":"淳安·界首乡","depth":"6–32 m","bank":"石岸陡坡 + 淹没田埂","best":"清晨 5:30–7:30 水面有翘嘴打水","drive":"车程 2 小时 10 分","fish":["f-qiqiao","f-bianyu","f-guiyu"],"fee":"船位 120 元／天"},"links":{"fish":["f-qiqiao","f-bianyu","f-guiyu"]}},{"id":"f-qiqiao","type":"species","title":"翘嘴鲌","date":"2026-10-11","status":"常见","tags":["中上层","掠食"],"note":"嘴向上翘，追小鱼时会把水面顶出一串小水花。找到「打水」的位置比换饵有用。","cover":null,"fields":{"latin":"Culter alburnus","layer":"中上层","temp":"16–28℃","season":"5–10 月最凶","bait":["BT-01","BT-03"],"habit":"集群追小鱼，清晨和黄昏靠岸","local":"千岛湖、富春江、湘湖"},"links":{"bait":["BT-01","BT-03"]}},{"id":"BT-01","type":"bait","title":"亮片 7g 银白","date":"2026-10-11","status":"在用","tags":["路亚","翘嘴"],"note":"千岛湖的翘嘴认这个。抛到打水点外两米，等沉到 3 米再匀收。","cover":null,"fields":{"kind":"金属亮片","spec":"7 g／5 cm","target":["f-qiqiao"],"depth":"中上层","hook":"原厂单钩换 4 号三本","use":"远投搜索，找活性高的鱼"},"links":{"target":["f-qiqiao"]}},{"id":"RP-2026-09","type":"report","date":"2026-09-30","title":"9 月小结","status":"已生成","tags":["9 月","月报"],"cover":null,"note":"9 月出钓 2 场，14 尾、3.57 公斤，平均每次 7.0 尾。钓得最多的是鲫鱼。苕溪·瓶窑老闸贡献最大。","fields":{"month":"2026-09","sessions":2,"tails":14,"weight":3.57,"avg":7.0,"hit":2,"hitRate":100.0,"topSpecies":"鲫鱼","topSpot":"苕溪·瓶窑老闸","bestCatch":"鳊鱼 0.52 kg","suggestion":"平均 7.0 尾是今年较好的一段，把当天的水温和饵记全；图鉴还差 1 种，换水层试试。"},"links":{"month":"2026-09"}},{"id":"S-02","type":"session","title":"苕溪·瓶窑老闸 · 晨钓","date":"2026-09-27","status":"已完成","tags":["晨钓","降温后"],"note":"降温第二天来的，回水湾果然聚鱼。七点到八点半是窗口，连了四尾。九点后太阳出来就停口了。","cover":null,"fields":{"period":"晨","start":"05:50","end":"10:20","hour":4.5,"sky":"多云","temp":"18–23℃","pressure":1018,"waterTemp":21.2,"level":"涨","tails":8,"weight":2.0,"biggest":0.47},"links":{"spot":"SP-02","weather":"W-02","water":"WT-02","rig":"RG-04","baits":["BT-05"],"catches":["CK-03","CK-04"]}},{"id":"CK-03","type":"catch","title":"鲫鱼 · 6 尾","date":"2026-09-27","status":"已放流","tags":["鲫鱼","放流"],"note":"降温后第一波，六尾都在七点到八点半钓到，吃口干脆。","cover":null,"fields":{"count":6,"weight":1.12,"biggest":0.28,"length":22,"time":"07:26","released":true},"links":{"session":"S-02","species":"f-jiyu","bait":"BT-05"}},{"id":"CK-04","type":"catch","title":"鳊鱼 · 2 尾","date":"2026-09-27","status":"已放流","tags":["鳊鱼","放流"],"note":"意外收获，两尾都是接口。","cover":null,"fields":{"count":2,"weight":0.88,"biggest":0.47,"length":27,"time":"08:41","released":true},"links":{"session":"S-02","species":"f-bianyu","bait":"BT-05"}},{"id":"W-02","type":"weather","date":"2026-09-27","title":"多云 · 东北风 3 级","status":"已归档","tags":["多云","晨钓"],"note":"降温后气压回升，是好天","cover":null,"fields":{"sky":"多云","temp":"18–23℃","pressure":1018,"wind":"东北风 3 级","period":"晨","verdict":"降温后气压回升，是好天"},"links":{"session":"S-02","spot":"SP-02"}},{"id":"WT-02","type":"water","date":"2026-09-27","title":"水温 21.2℃ · 水位涨","status":"已归档","tags":["涨","微浊"],"note":"雨后三天，水色正好","cover":null,"fields":{"temp":21.2,"level":"涨","clarity":"微浊","flow":"缓","note":"雨后三天，水色正好"},"links":{"session":"S-02","spot":"SP-02"}},{"id":"S-01","type":"session","title":"湘湖·杨公堤外 · 夜钓","date":"2026-09-13","status":"已完成","tags":["夜钓","城郊"],"note":"入秋第一场夜钓。堤外没风，水面像镜子，八点后才开始有口。十点半收竿，鱼护里全是巴掌鲫。","cover":"night_lake_lamp","fields":{"period":"夜","start":"18:40","end":"23:10","hour":4.5,"sky":"晴","temp":"21–26℃","pressure":1012,"waterTemp":24.6,"level":"平","tails":6,"weight":1.57,"biggest":0.52},"links":{"spot":"SP-05","weather":"W-01","water":"WT-01","rig":"RG-05","baits":["BT-06","BT-07"],"catches":["CK-01","CK-02"]}},{"id":"CK-01","type":"catch","title":"鲫鱼 · 4 尾","date":"2026-09-13","status":"已放流","tags":["鲫鱼","放流"],"note":"巴掌鲫，都在 150–200 克之间。留了两尾拍照，其余当场放流。","cover":null,"fields":{"count":4,"weight":0.62,"biggest":0.19,"length":19,"time":"20:14","released":true},"links":{"session":"S-01","species":"f-jiyu","bait":"BT-06"}},{"id":"CK-02","type":"catch","title":"鳊鱼 · 2 尾","date":"2026-09-13","status":"已放流","tags":["鳊鱼","放流"],"note":"玉米挂钩，吃口比鲫鱼干脆，都是直接黑漂。","cover":null,"fields":{"count":2,"weight":0.95,"biggest":0.52,"length":28,"time":"21:02","released":true},"links":{"session":"S-01","species":"f-bianyu","bait":"BT-06"}},{"id":"W-01","type":"weather","date":"2026-09-13","title":"晴 · 东南风 2 级","status":"已归档","tags":["晴","夜钓"],"note":"闷，气压低，鱼口偏轻","cover":null,"fields":{"sky":"晴","temp":"21–26℃","pressure":1012,"wind":"东南风 2 级","period":"夜","verdict":"闷，气压低，鱼口偏轻"},"links":{"session":"S-01","spot":"SP-05"}},{"id":"WT-01","type":"water","date":"2026-09-13","title":"水温 24.6℃ · 水位平","status":"已归档","tags":["平","微浊"],"note":"水位稳了三天，岸边有水草","cover":null,"fields":{"temp":24.6,"level":"平","clarity":"微浊","flow":"静","note":"水位稳了三天，岸边有水草"},"links":{"session":"S-01","spot":"SP-05"}},{"id":"PH-09","type":"photo","title":"夜里的一点光","date":"2026-09-13","status":"已归档","tags":["夜钓","灯光"],"note":"头灯照出去只有一小片水面，圈外全是黑的。那晚的第一口在八点十分。","cover":"night_lake_lamp","fields":{"file":"night_lake_lamp","thumb":"night_lake_lamp_t","refType":"session","ref":"S-01","spot":"SP-05"},"links":{"ref":"S-01","spot":"SP-05"}},{"id":"BT-06","type":"bait","title":"发酵玉米","date":"2026-09-13","status":"在用","tags":["窝料","鳊鱼"],"note":"掰两粒挂钩，剩下的打窝。鳊鱼吃这个比鲫鱼积极。","cover":null,"fields":{"kind":"颗粒","spec":"老坛发酵 3 天","target":["f-bianyu","f-jiyu"],"depth":"底层","hook":"5 号袖钩","use":"守钓、打窝"},"links":{"target":["f-bianyu","f-jiyu"]}},{"id":"RG-05","type":"rig","title":"传统七星漂","date":"2026-09-13","status":"备用","tags":["传统","浅水"],"note":"七颗漂豆，看哪颗沉哪颗浮。草洞边、浅滩上比立漂好用。","cover":null,"fields":{"structure":"七星漂 + 朝天钩 + 5 号伊势尼","line":"1.2 号尼龙单钩到底","target":["f-jiyu"],"scene":"浅滩、草边、障碍多","key":"钩坠一体，落点准"},"links":{"target":["f-jiyu"]}},{"id":"E-07","type":"gear","title":"头灯（黄光）","date":"2026-09-13","status":"在用","tags":["夜钓","灯"],"note":"黄光不惊鱼，但亮度一般。夜里换钩得咬着它。","cover":"night_lake_lamp","fields":{"kind":"头灯","spec":"黄光／300 流明／IPX6","bought":"2023-11","weight":"86 g","use":"夜钓、收竿"},"links":{}},{"id":"f-guyu","type":"species","title":"黄尾鲴","date":"2026-09-01","status":"未见","tags":["中下层","江"],"note":"本地一直没钓到。听说要等江里水色转黄、用腥饵钓离底，明年春天再试。","cover":null,"fields":{"latin":"Xenocypris davidi","layer":"中下层","temp":"18–28℃","season":"5–9 月","bait":["BT-08"],"habit":"刮食藻类，成群","local":"富春江、钱塘江"},"links":{"bait":["BT-08"]}},{"id":"RP-2026-08","type":"report","date":"2026-08-30","title":"8 月小结","status":"已生成","tags":["8 月","月报"],"cover":null,"note":"8 月出钓 1 场，2 尾、1.42 公斤，平均每次 2.0 尾。钓得最多的是大口黑鲈。钱塘江·九堡段贡献最大。","fields":{"month":"2026-08","sessions":1,"tails":2,"weight":1.42,"avg":2.0,"hit":1,"hitRate":100.0,"topSpecies":"大口黑鲈","topSpot":"钱塘江·九堡段","bestCatch":"大口黑鲈 0.78 kg","suggestion":"平均 2.0 尾偏低，下次把时间压在窗口期，别全天守；图鉴还差 1 种，换水层试试。"},"links":{"month":"2026-08"}},{"id":"S-14","type":"session","title":"钱塘江·九堡段 · 晨钓","date":"2026-08-23","status":"已完成","tags":["潮汐","夏天"],"note":"夏天赶潮。桥墩背流面两尾鲈鱼，一尾 0.78 公斤。落潮之后水一退，口立刻停了。","cover":"catch_bass","fields":{"period":"晨","start":"06:20","end":"10:10","hour":3.8,"sky":"晴","temp":"26–33℃","pressure":1008,"waterTemp":29.2,"level":"涨","tails":2,"weight":1.42,"biggest":0.78},"links":{"spot":"SP-07","weather":"W-14","water":"WT-14","rig":"RG-02","baits":["BT-03"],"catches":["CK-17"]}},{"id":"CK-17","type":"catch","title":"大口黑鲈 · 2 尾","date":"2026-08-23","status":"已入护","tags":["大口黑鲈","入护"],"note":"桥墩背流面，米诺抽停。0.78 公斤那尾在落潮前的十分钟咬的。","cover":"catch_bass","fields":{"count":2,"weight":1.42,"biggest":0.78,"length":41,"time":"07:35","released":false},"links":{"session":"S-14","species":"f-luyu","bait":"BT-03"}},{"id":"W-14","type":"weather","date":"2026-08-23","title":"晴 · 南风 2 级","status":"已归档","tags":["晴","晨钓"],"note":"闷热，只有潮水带来氧气才有口","cover":null,"fields":{"sky":"晴","temp":"26–33℃","pressure":1008,"wind":"南风 2 级","period":"晨","verdict":"闷热，只有潮水带来氧气才有口"},"links":{"session":"S-14","spot":"SP-07"}},{"id":"WT-14","type":"water","date":"2026-08-23","title":"水温 29.2℃ · 水位涨","status":"已归档","tags":["涨","微浊"],"note":"涨潮七分，水色转浑","cover":null,"fields":{"temp":29.2,"level":"涨","clarity":"微浊","flow":"急","note":"涨潮七分，水色转浑"},"links":{"session":"S-14","spot":"SP-07"}},{"id":"PH-10","type":"photo","title":"桥墩下的鲈鱼","date":"2026-08-23","status":"已归档","tags":["渔获","鲈鱼"],"note":"0.78 公斤，腮盖是青的。拍完放回去，它一摆尾就没了。","cover":"catch_bass","fields":{"file":"catch_bass","thumb":"catch_bass_t","refType":"catch","ref":"CK-17","spot":"SP-07"},"links":{"ref":"CK-17","spot":"SP-07"}},{"id":"SP-07","type":"spot","title":"钱塘江·九堡段","date":"2026-08-23","status":"偶去","tags":["江","潮汐","结构"],"note":"潮水涨到堤脚才有口。桥墩和丁坝的背流面藏鲈鱼，落潮那一个小时是窗口。","cover":null,"fields":{"water":"江","where":"江干·九堡","depth":"4–12 m","bank":"丁坝 + 桥墩","best":"涨潮至七分、落潮初段","drive":"车程 40 分钟","fish":["f-luyu"],"fee":"免费（注意潮汐安全）"},"links":{"fish":["f-luyu"]}},{"id":"f-luyu","type":"species","title":"大口黑鲈","date":"2026-08-23","status":"少见","tags":["中上层","结构"],"note":"桥墩背流面是它的伏击位。米诺贴着结构走，宁可挂底也别离太远。","cover":null,"fields":{"latin":"Micropterus salmoides","layer":"中上层","temp":"15–27℃","season":"4–6 月、9–11 月","bait":["BT-03","BT-04"],"habit":"贴结构伏击，警觉","local":"钱塘江·九堡"},"links":{"bait":["BT-03","BT-04"]}}],"stats":{"asOf":"2026-12-02","counts":{"recordsTotal":117,"spots":8,"sessions":14,"done":10,"doing":1,"plan":3,"catches":17,"species":10,"baits":10,"rigs":7,"gear":10,"photos":10,"tasks":4,"pending":3},"trips":{"done":10,"doing":1,"plan":3,"hit":9,"hitRate":90.0,"avgPerSession":6.5},"catch":{"total":70,"weight":21.24,"doneTotal":65,"doneWeight":19.84,"maxSingle":{"value":1.95,"title":"乌鳢 · 2 尾","spot":"青山湖·南岸芦苇荡","date":"2026-10-25","id":"CK-07"}},"species":{"total":10,"unlocked":9,"list":[{"id":"f-jiyu","title":"鲫鱼","count":23,"weight":5.0,"times":4,"unlocked":true},{"id":"f-makou","title":"马口鱼","count":12,"weight":0.48,"times":1,"unlocked":true},{"id":"f-qiqiao","title":"翘嘴鲌","count":10,"weight":6.57,"times":3,"unlocked":true},{"id":"f-shiban","title":"光唇鱼（溪石斑）","count":8,"weight":0.72,"times":1,"unlocked":true},{"id":"f-bianyu","title":"鳊鱼","count":7,"weight":3.11,"times":4,"unlocked":true},{"id":"f-kuanqi","title":"宽鳍鱲","count":5,"weight":0.12,"times":1,"unlocked":true},{"id":"f-heiyu","title":"乌鳢（黑鱼）","count":2,"weight":3.2,"times":1,"unlocked":true},{"id":"f-luyu","title":"大口黑鲈","count":2,"weight":1.42,"times":1,"unlocked":true},{"id":"f-guiyu","title":"鳜鱼","count":1,"weight":0.62,"times":1,"unlocked":true},{"id":"f-guyu","title":"黄尾鲴","count":0,"weight":0.0,"times":0,"unlocked":false}]},"monthly":[{"month":"2026-08","sessions":1,"tails":2,"weight":1.42,"hits":1,"avg":2.0},{"month":"2026-09","sessions":2,"tails":14,"weight":3.57,"hits":2,"avg":7.0},{"month":"2026-10","sessions":3,"tails":9,"weight":7.98,"hits":2,"avg":3.0},{"month":"2026-11","sessions":4,"tails":40,"weight":6.87,"hits":4,"avg":10.0},{"month":"2026-12","sessions":0,"tails":5,"weight":1.4,"hits":0,"avg":0.0}],"spots":[{"id":"SP-01","title":"千岛湖·界首湾","sessions":1,"hits":1,"tails":6,"avg":6.0,"hitRate":100.0,"weight":4.16},{"id":"SP-02","title":"苕溪·瓶窑老闸","sessions":1,"hits":1,"tails":8,"avg":8.0,"hitRate":100.0,"weight":2.0},{"id":"SP-03","title":"青山湖·南岸芦苇荡","sessions":1,"hits":1,"tails":3,"avg":3.0,"hitRate":100.0,"weight":3.82},{"id":"SP-04","title":"富春江·东洲沙","sessions":1,"hits":1,"tails":5,"avg":5.0,"hitRate":100.0,"weight":2.85},{"id":"SP-05","title":"湘湖·杨公堤外","sessions":3,"hits":2,"tails":16,"avg":5.3,"hitRate":66.7,"weight":4.27},{"id":"SP-06","title":"四岭水库·尾水","sessions":1,"hits":1,"tails":8,"avg":8.0,"hitRate":100.0,"weight":0.72},{"id":"SP-07","title":"钱塘江·九堡段","sessions":1,"hits":1,"tails":2,"avg":2.0,"hitRate":100.0,"weight":1.42},{"id":"SP-08","title":"天目溪·藻溪桥下","sessions":1,"hits":1,"tails":17,"avg":17.0,"hitRate":100.0,"weight":0.6}],"periods":[{"period":"晨","sessions":6,"tails":26,"avg":4.3},{"period":"午","sessions":1,"tails":17,"avg":17.0},{"period":"夜","sessions":2,"tails":16,"avg":8.0},{"period":"全天","sessions":1,"tails":6,"avg":6.0}],"baits":[{"id":"BT-05","title":"红虫拉饵","count":21,"times":4},{"id":"BT-09","title":"微物亮片 2.5g 金","count":17,"times":2},{"id":"BT-07","title":"蚯蚓","count":8,"times":1},{"id":"BT-01","title":"亮片 7g 银白","count":7,"times":3},{"id":"BT-06","title":"发酵玉米","count":7,"times":3},{"id":"BT-03","title":"米诺 9cm 悬停","count":7,"times":2},{"id":"BT-04","title":"软虫 T 尾 3 寸","count":3,"times":2},{"id":"BT-02","title":"VIB 10g 珠光","count":0,"times":0},{"id":"BT-08","title":"野战蓝鲫（腥香）","count":0,"times":0},{"id":"BT-10","title":"雷蛙","count":0,"times":0}],"rigs":[{"id":"RG-01","title":"德州钓组","sessions":1,"tails":3},{"id":"RG-02","title":"倒钓钓组","sessions":1,"tails":2},{"id":"RG-03","title":"亮片直连","sessions":2,"tails":11},{"id":"RG-04","title":"台钓悬坠双钩","sessions":4,"tails":26},{"id":"RG-05","title":"传统七星漂","sessions":1,"tails":6},{"id":"RG-06","title":"雷蛙钓组","sessions":0,"tails":0},{"id":"RG-07","title":"溪流微物单钩","sessions":1,"tails":17}],"windows":{"thisWeek":{"sessions":0,"tails":5,"weight":1.4},"thisMonth":{"sessions":0,"tails":5,"weight":1.4},"all":{"sessions":10,"tails":70,"weight":21.24}},"nextTrip":{"id":"S-10","date":"2026-12-06","spot":"SP-01","title":"千岛湖·界首湾","days":4,"period":"全天","note":"约了老周一起，船位已经订好。冬天翘嘴沉底，准备用倒钓慢慢磨，主要想找那道田埂坎的下沿。"},"lastDone":{"id":"S-08","date":"2026-11-29","spot":"SP-05","spotTitle":"湘湖·杨公堤外","period":"夜","count":10,"weight":2.7,"note":"阴天，堤上没人。八点半到十点是窗口，钓了九尾鲫鱼，最大的一条 0.38 公斤。十点半风起来就收了。","start":"18:20","end":"22:40"},"today":{"id":"S-09","spot":"SP-02","spotTitle":"苕溪·瓶窑老闸","start":"06:10","period":"晨","count":5,"weight":1.4,"baits":["红虫拉饵","发酵玉米"],"note":"今天早上来的，回水湾里已经有两个人。七点二十开口，到现在四尾鲫鱼、一尾鳊鱼。中午前再守一会儿。","weather":"多云","temp":"8–14℃"},"perSession":[{"id":"S-14","date":"2026-08-23","status":"done","spot":"SP-07","period":"晨","count":2,"weight":1.42,"catches":["CK-17"]},{"id":"S-01","date":"2026-09-13","status":"done","spot":"SP-05","period":"夜","count":6,"weight":1.57,"catches":["CK-01","CK-02"]},{"id":"S-02","date":"2026-09-27","status":"done","spot":"SP-02","period":"晨","count":8,"weight":2.0,"catches":["CK-03","CK-04"]},{"id":"S-03","date":"2026-10-11","status":"done","spot":"SP-01","period":"全天","count":6,"weight":4.16,"catches":["CK-05","CK-06"]},{"id":"S-13","date":"2026-10-18","status":"done","spot":"SP-05","period":"晨","count":0,"weight":0.0,"catches":[]},{"id":"S-04","date":"2026-10-25","status":"done","spot":"SP-03","period":"晨","count":3,"weight":3.82,"catches":["CK-07","CK-08"]},{"id":"S-05","date":"2026-11-08","status":"done","spot":"SP-04","period":"晨","count":5,"weight":2.85,"catches":["CK-09"]},{"id":"S-06","date":"2026-11-15","status":"done","spot":"SP-08","period":"午","count":17,"weight":0.6,"catches":["CK-10","CK-11"]},{"id":"S-07","date":"2026-11-22","status":"done","spot":"SP-06","period":"晨","count":8,"weight":0.72,"catches":["CK-12"]},{"id":"S-08","date":"2026-11-29","status":"done","spot":"SP-05","period":"夜","count":10,"weight":2.7,"catches":["CK-13","CK-14"]},{"id":"S-09","date":"2026-12-02","status":"doing","spot":"SP-02","period":"晨","count":5,"weight":1.4,"catches":["CK-15","CK-16"]},{"id":"S-10","date":"2026-12-06","status":"plan","spot":"SP-01","period":"全天","count":0,"weight":0.0,"catches":[]},{"id":"S-11","date":"2026-12-13","status":"plan","spot":"SP-06","period":"晨","count":0,"weight":0.0,"catches":[]},{"id":"S-12","date":"2026-12-20","status":"plan","spot":"SP-07","period":"晨","count":0,"weight":0.0,"catches":[]}],"provenance":{"total":["CK-01","CK-02","CK-03","CK-04","CK-05","CK-06","CK-07","CK-08","CK-09","CK-10","CK-11","CK-12","CK-13","CK-14","CK-15","CK-16","CK-17"],"done":["S-14","S-01","S-02","S-03","S-13","S-04","S-05","S-06","S-07","S-08"],"biggest":"CK-07"}},"activity":[{"at":"2026-12-02 08:57","text":"记了一尾鳊鱼，挂在「苕溪·瓶窑老闸」这场出击下"},{"at":"2026-12-02 07:24","text":"记了四尾鲫鱼，今天早上这场还在进行中"},{"at":"2026-12-01 21:12","text":"把「11-29 湘湖夜钓」的照片补进相册，挑了最大的一条鲫鱼"},{"at":"2026-11-29 22:48","text":"收竿，这场记为 9 尾 2.28 公斤，全部放流"},{"at":"2026-11-22 11:20","text":"在四岭水库解锁了「光唇鱼」，图鉴进度 9 / 10"},{"at":"2026-11-15 16:05","text":"天目溪这场放流 17 尾，其中 12 尾是马口"}],"settings":{"remind":true,"weekStart":1,"unit":"kg"}};
+</script>
+
+<script>
+(function(){
+'use strict';
+
+var YUJI = window.__YUJI__ || {records:[], activity:[], settings:{}, meta:{}};
+var KEY = 'yuji.v1';
+var TYPES = ['spot','weather','water','species','bait','rig','catch','photo','gear','session','report','task'];
+var LABEL = {spot:'钓点',weather:'天气',water:'水情',species:'鱼种',bait:'饵料',rig:'钓组',catch:'渔获',photo:'照片',gear:'装备',session:'出击',report:'分析',task:'待办'};
+var ICON = {spot:'i-spot',weather:'i-weather',water:'i-water',species:'i-fish',bait:'i-bait',rig:'i-rig',
+  catch:'i-catch',photo:'i-photo',gear:'i-gear',session:'i-calendar',report:'i-chart',task:'i-check'};
+var STATUS_ORDER = ['已完成','进行中','计划中'];
+var STATUS_SET = {'已完成':1,'进行中':1,'计划中':1,'待办':1,'已入护':1,'已放流':1,'待观察':1,'常用':1,'偶去':1,'在用':1,'备用':1,'待修':1,'退役':1,'已归档':1,'精选':1,'已生成':1,'待试':1,'缺货':1,'常见':1,'少见':1,'未见':1,'已记录':1};
+
+/* ---------------- 工具 ---------------- */
+function pad(n){ return n<10 ? '0'+n : ''+n; }
+function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function pd(s){ if(!s) return 0; var a=String(s).slice(0,10).split('-'); return Date.UTC(+a[0],(+a[1]||1)-1,+a[2]||1); }
+function fd(ts){ var d=new Date(ts); return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate()); }
+function addDays(s,n){ return fd(pd(s)+n*86400000); }
+function diffDays(a,b){ return Math.round((pd(b)-pd(a))/86400000); }
+function weekStart(s){ var w=new Date(pd(s)).getUTCDay(); return addDays(s,-((w+6)%7)); }
+function monthOf(s){ return String(s||'').slice(0,7); }
+function mdCN(s){ var a=String(s||'').slice(0,10).split('-'); return a.length>2 ? (+a[1])+'/'+(+a[2]) : ''; }
+function fullCN(s){ var a=String(s||'').slice(0,10).split('-'); return a.length>2 ? a[0]+'.'+pad(+a[1])+'.'+pad(+a[2]) : ''; }
+function wdCN(s){ return '周'+['日','一','二','三','四','五','六'][new Date(pd(s)).getUTCDay()]; }
+function kg(n){ return (Math.round((+n||0)*100)/100).toFixed(2); }
+function r1(n){ return (Math.round((+n||0)*10)/10).toFixed(1); }
+/* 空值占位：数据里用作占位的裸横线换成文案，正文里的连接号不动 */
+function h(s){
+  var v=String(s==null?'':s);
+  v=v.replace(/\s·\s—/g,' · 待测').replace(/水位—/g,'水位待测');
+  if(v.trim()==='—') v='待测';
+  return v.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function ic(name,cls){ return '<svg class="ic '+(cls||'')+'" aria-hidden="true"><use href="#'+name+'"/></svg>'; }
+function fishIc(id,size){
+  return '<svg class="ic ic-fill" style="width:'+(size||40)+'px;height:'+(size||40)+'px" aria-hidden="true"><use href="#'+id+'"/></svg>';
+}
+function photoSrc(key){
+  if(!key) return '';
+  return String(key).indexOf('data:')===0 ? key : ('assets/photos/'+key+'.webp');
+}
+function photoThumb(key){
+  if(!key) return '';
+  return String(key).indexOf('data:')===0 ? key : ('assets/photos/'+key+'_t.webp');
+}
+function imgTag(key,alt,cls,thumb){
+  if(!key) return '';
+  var src=photoSrc(key);
+  var t=(thumb!==false && String(key).indexOf('data:')!==0) ? (' '+photoThumb(key)+' 360w') : '';
+  return '<img class="'+(cls||'')+'" src="'+src+'"'+(t?' srcset="'+t+'"':'')+' sizes="360px" alt="'+h(alt||'')+'" data-full="'+h(key)+'" loading="lazy" decoding="async">';
+}
+
+/* ---------------- 状态 ---------------- */
+var S = {records:[], activity:[], settings:{}, meta:{}};
+var storeOk = true;
+function load(){
+  var raw=null;
+  try{ raw=localStorage.getItem(KEY); }catch(e){ storeOk=false; }
+  if(raw){
+    try{
+      var o=JSON.parse(raw);
+      if(o && Array.isArray(o.records)){
+        S.records=o.records;
+        S.activity=Array.isArray(o.activity)?o.activity:[];
+        S.settings=o.settings||{};
+        S.meta=o.meta||{};
+        return;
+      }
+    }catch(e){}
+  }
+  S.records = Array.isArray(YUJI.records) ? JSON.parse(JSON.stringify(YUJI.records)) : [];
+  S.activity = Array.isArray(YUJI.activity) ? JSON.parse(JSON.stringify(YUJI.activity)) : [];
+  S.settings = Object.assign({remind:true, weekStart:1, unit:'kg'}, YUJI.settings||{});
+  S.meta = YUJI.meta || {};
+  save();
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); storeOk=true; }
+  catch(e){ storeOk=false; toast('本地存不下了，这条可能没写进去', true); }
+}
+function byId(id){ for(var i=0;i<S.records.length;i++) if(S.records[i].id===id) return S.records[i]; return null; }
+function pushActivity(text, rid){ S.activity.unshift({at:todayStr()+' '+new Date().toTimeString().slice(0,5), text:text, rid:rid||''}); S.activity=S.activity.slice(0,60); }
+
+/* ---------------- 统计（唯一口径） ---------------- */
+function computeStats(records){
+  var today = todayStr();
+  var all = records || [];
+  function of(t){ return all.filter(function(r){ return r.type===t; }); }
+  var sessions = of('session'), catches = of('catch'), speciesRecs = of('species');
+  var spots = of('spot'), baits = of('bait'), rigs = of('rig');
+  var isDone=function(s){ return s.status==='已完成' && String(s.date).slice(0,10)<=today; };
+  var isDoing=function(s){ return s.status==='进行中'; };
+  var isPlan=function(s){ return s.status==='计划中'; };
+  /* 场次数字只来自现存的、挂在这场下的渔获；fields.tails 只是历史快照，不参与统计 */
+  function agg(s){
+    var list=catches.filter(function(c){ return c.links && c.links.session===s.id; });
+    var tails = list.reduce(function(a,c){ return a+(+c.fields.count||0); },0);
+    var weight = list.reduce(function(a,c){ return a+(+c.fields.weight||0); },0);
+    return {tails:tails, weight:Math.round(weight*100)/100, list:list};
+  }
+  var doneS = sessions.filter(isDone), doingS = sessions.filter(isDoing), planS = sessions.filter(isPlan);
+  var liveS = doneS.concat(doingS);
+  var doneAgg = doneS.map(function(s){ return {s:s, a:agg(s)}; });
+  var liveAgg = liveS.map(function(s){ return {s:s, a:agg(s)}; });
+  var tailsDone = doneAgg.reduce(function(x,y){ return x+y.a.tails; },0);
+  var weightDone = Math.round(doneAgg.reduce(function(x,y){ return x+y.a.weight; },0)*100)/100;
+  var tailsAll = liveAgg.reduce(function(x,y){ return x+y.a.tails; },0);
+  var weightAll = Math.round(liveAgg.reduce(function(x,y){ return x+y.a.weight; },0)*100)/100;
+  var hits = doneAgg.filter(function(x){ return x.a.tails>0; }).length;
+  // 逐尾明细（用于最大单尾与鱼种）
+  var catchRows = [];
+  liveAgg.forEach(function(x){
+    x.a.list.forEach(function(c){
+      var sp = c.links && c.links.species;
+      var spRec = speciesRecs.filter(function(r){ return r.id===sp; })[0];
+      catchRows.push({rec:c, session:x.s, speciesId:sp, speciesTitle:spRec?spRec.title:String((c.tags||[])[0]||''),
+        count:+c.fields.count||0, weight:+c.fields.weight||0, biggest:+c.fields.biggest||0, date:c.date, id:c.id});
+    });
+  });
+  var maxSingle = catchRows.slice().sort(function(a,b){ return b.biggest-a.biggest; })[0] || null;
+  var maxInfo = maxSingle ? {
+    value:maxSingle.biggest, title:maxSingle.speciesTitle+' · '+(+maxSingle.rec.fields.count||0)+' 尾',
+    spot:spotTitle(maxSingle.session.links&&maxSingle.session.links.spot), date:maxSingle.date, id:maxSingle.id
+  } : {value:0,title:'',spot:'',date:'',id:''};
+  // 鱼种
+  var spList = speciesRecs.map(function(r){
+    var rows = catchRows.filter(function(c){ return c.speciesId===r.id; });
+    var cnt = rows.reduce(function(a,c){ return a+c.count; },0);
+    var wt = Math.round(rows.reduce(function(a,c){ return a+c.weight; },0)*100)/100;
+    var times = {};
+    rows.forEach(function(c){ times[c.session.id]=1; });
+    return {id:r.id, title:r.title, count:cnt, weight:wt, times:Object.keys(times).length, unlocked:cnt>0, rec:r};
+  }).sort(function(a,b){ return b.count-a.count || a.title.localeCompare(b.title,'zh'); });
+  var unlocked = spList.filter(function(x){ return x.unlocked; }).length;
+  // 月度
+  var months = {};
+  liveAgg.forEach(function(x){
+    var m = monthOf(x.s.date);
+    if(!months[m]) months[m] = {month:m, sessions:0, tails:0, weight:0, hits:0, avg:0, doneTails:0, doneWeight:0};
+    var o = months[m];
+    o.tails += x.a.tails; o.weight += x.a.weight;
+    if(isDone(x.s)){
+      o.sessions++; o.doneTails += x.a.tails; o.doneWeight += x.a.weight;
+      if(x.a.tails>0) o.hits++;
+    }
+  });
+  var monthly = Object.keys(months).sort().map(function(k){
+    var o = months[k];
+    o.weight = Math.round(o.weight*100)/100;
+    o.doneWeight = Math.round(o.doneWeight*100)/100;
+    /* 场均只拿已完成场次的尾数，除已完成场次；进行中的鱼不进分母也不进分子 */
+    o.avg = o.sessions ? Math.round(o.doneTails/o.sessions*10)/10 : 0;
+    return o;
+  });
+  // 钓点
+  var spotRows = spots.map(function(sp){
+    var ss = doneS.filter(function(s){ return s.links && s.links.spot===sp.id; });
+    var tt = doneAgg.filter(function(x){ return x.s.links && x.s.links.spot===sp.id; });
+    var tails = tt.reduce(function(a,x){ return a+x.a.tails; },0);
+    var wt = Math.round(tt.reduce(function(a,x){ return a+x.a.weight; },0)*100)/100;
+    var hit = tt.filter(function(x){ return x.a.tails>0; }).length;
+    return {id:sp.id, title:sp.title, sessions:ss.length, hits:hit, tails:tails,
+      avg: ss.length ? Math.round(tails/ss.length*10)/10 : 0,
+      hitRate: ss.length ? Math.round(hit/ss.length*1000)/10 : 0, weight:wt, rec:sp};
+  }).sort(function(a,b){ return b.tails-a.tails; });
+  // 时段
+  var periods = ['晨','午','夜','全天'].map(function(p){
+    var ss = doneAgg.filter(function(x){ return x.s.fields.period===p; });
+    var tails = ss.reduce(function(a,x){ return a+x.a.tails; },0);
+    return {period:p, sessions:ss.length, tails:tails, avg: ss.length?Math.round(tails/ss.length*10)/10:0};
+  });
+  // 饵料 / 钓组
+  var baitRows = baits.map(function(b){
+    var rows = catchRows.filter(function(c){ return c.rec.links && c.rec.links.bait===b.id; });
+    var times = {}; rows.forEach(function(c){ times[c.session.id]=1; });
+    return {id:b.id,title:b.title,count:rows.reduce(function(a,c){return a+c.count;},0),times:Object.keys(times).length,rec:b};
+  }).sort(function(a,b){ return b.count-a.count; });
+  var rigRows = rigs.map(function(g){
+    var ss = liveAgg.filter(function(x){ return x.s.links && x.s.links.rig===g.id; });
+    return {id:g.id,title:g.title,sessions:ss.length,tails:ss.reduce(function(a,x){return a+x.a.tails;},0),rec:g};
+  }).sort(function(a,b){ return b.tails-a.tails; });
+  // 窗口
+  function win(from,to){
+    var ss = doneAgg.filter(function(x){ return x.s.date>=from && x.s.date<=to; });
+    var ll = liveAgg.filter(function(x){ return x.s.date>=from && x.s.date<=to; });
+    return {sessions:ss.length, tails:ll.reduce(function(a,x){return a+x.a.tails;},0),
+      weight:Math.round(ll.reduce(function(a,x){return a+x.a.weight;},0)*100)/100};
+  }
+  var ws = weekStart(today), ms = monthOf(today)+'-01';
+  var windows = {thisWeek:win(ws,addDays(ws,6)), thisMonth:win(ms,ms.slice(0,7)+'-31'), all:{sessions:doneS.length,tails:tailsAll,weight:weightAll}};
+  // 下一次 / 上一次 / 今天
+  var future = sessions.filter(function(s){ return isPlan(s) && String(s.date).slice(0,10)>=today; })
+    .sort(function(a,b){ return a.date<b.date?-1:1; });
+  var nextTrip = future[0] ? {
+    id:future[0].id, date:future[0].date, spot:(future[0].links&&future[0].links.spot)||'',
+    title:spotTitle(future[0].links&&future[0].links.spot), days:diffDays(today,future[0].date),
+    period:future[0].fields.period, note:future[0].note
+  } : null;
+  var lastAgg = doneAgg.slice().sort(function(a,b){ return a.s.date<b.s.date?1:-1; })[0] || null;
+  var lastDone = lastAgg ? {
+    id:lastAgg.s.id, date:lastAgg.s.date, spot:lastAgg.s.links&&lastAgg.s.links.spot,
+    spotTitle:spotTitle(lastAgg.s.links&&lastAgg.s.links.spot), period:lastAgg.s.fields.period,
+    count:lastAgg.a.tails, weight:lastAgg.a.weight, note:lastAgg.s.note,
+    start:lastAgg.s.fields.start, end:lastAgg.s.fields.end, cover:lastAgg.s.cover
+  } : null;
+  var doingNow = doingS.slice().sort(function(a,b){ return a.date<b.date?1:-1; })[0] || null;
+  var todayInfo = null;
+  if(doingNow){
+    var ag = agg(doingNow);
+    var baitNames = ag.list.map(function(c){
+      var b = baits.filter(function(x){ return x.id===(c.links&&c.links.bait); })[0];
+      return b?b.title:String((c.tags||[])[0]||'');
+    }).filter(Boolean);
+    var wRec = byIdIn(records, doingNow.links&&doingNow.links.weather);
+    todayInfo = {id:doingNow.id, spot:doingNow.links&&doingNow.links.spot, spotTitle:spotTitle(doingNow.links&&doingNow.links.spot),
+      start:doingNow.fields.start, period:doingNow.fields.period, count:ag.tails, weight:ag.weight,
+      baits:baitNames.length?baitNames:(doingNow.tags||[]), note:doingNow.note,
+      weather:(wRec&&wRec.fields&&wRec.fields.sky)||'—', temp:(wRec&&wRec.fields&&wRec.fields.temp)||'—'};
+  }
+  // 成就
+  var totalTails = tailsAll, dex = unlocked, dexTotal = speciesRecs.length || 1;
+  var nightSessions = doneS.filter(function(s){ return s.fields.period==='夜'; }).length;
+  var combo = spList.filter(function(x){ return x.times>=3; }).length;
+  var fullMonth = monthly.filter(function(m){ return m.sessions>=5; }).length;
+  var achievements = [
+    {id:'first', title:'首竿落水', desc:'记下第一场出击', got:doneS.length>=1, tip:'去记一场出击'},
+    {id:'ten', title:'出勤十场', desc:'已收竿满 10 场', got:doneS.length>=10, tip:'再看 10 场'},
+    {id:'hundred', title:'百尾进册', desc:'累计渔获 100 尾', got:totalTails>=100, tip:'离百尾还差 '+(100-totalTails)+' 尾'},
+    {id:'dex9', title:'图鉴九宫', desc:'解锁 9 种鱼', got:dex>=9, tip:'还差 '+(9-dex)+' 种'},
+    {id:'dexall', title:'满贯图鉴', desc:'解锁全部鱼种', got:dex>=dexTotal, tip:'还差 '+(dexTotal-dex)+' 种'},
+    {id:'night', title:'夜钓手', desc:'夜场满 2 次', got:nightSessions>=2, tip:'夜场 '+nightSessions+' 次'},
+    {id:'big', title:'大物入册', desc:'单尾 ≥ 1.5 kg', got:maxInfo.value>=1.5, tip:'目前最大 '+kg(maxInfo.value)+' kg'},
+    {id:'combo', title:'同类三连', desc:'同一种鱼钓过 3 场', got:combo>=1, tip:'找一种鱼连着钓'},
+    {id:'month', title:'全勤月', desc:'单月出钓 5 场', got:fullMonth>=1, tip:'单月最多 '+Math.max.apply(null,monthly.map(function(m){return m.sessions;}).concat([0]))+' 场'}
+  ];
+  var perSession = sessions.slice().sort(function(a,b){ return a.date<b.date?1:-1; }).map(function(s){
+    var ag = isPlan(s) ? {tails:0, weight:0, list:[]} : agg(s);
+    return {id:s.id, date:s.date, status:s.status, spot:s.links&&s.links.spot, spotTitle:spotTitle(s.links&&s.links.spot),
+      period:s.fields.period, count:ag.tails, weight:ag.weight, catches:(s.links&&s.links.catches)||[], rec:s};
+  });
+  function byIdIn(list,id){ return list.filter(function(r){ return r.id===id; })[0] || null; }
+  function spotTitle(id){ var r=all.filter(function(x){ return x.id===id; })[0]; return r?r.title:''; }
+  return {
+    counts:{recordsTotal:all.length, spots:spots.length, sessions:sessions.length, done:doneS.length,
+      doing:doingS.length, plan:planS.length, catches:catches.length, species:speciesRecs.length,
+      baits:baits.length, rigs:rigs.length, gear:of('gear').length, photos:of('photo').length,
+      tasks:of('task').length, pending:of('task').filter(function(t){ return t.status==='待办'; }).length},
+    trips:{done:doneS.length, doing:doingS.length, plan:planS.length, hit:hits,
+      hitRate: doneS.length?Math.round(hits/doneS.length*1000)/10:0,
+      avgPerSession: doneS.length?Math.round(tailsDone/doneS.length*10)/10:0},
+    catch:{total:tailsAll, weight:weightAll, doneTotal:tailsDone, doneWeight:weightDone, maxSingle:maxInfo},
+    species:{total:speciesRecs.length, unlocked:unlocked, list:spList},
+    monthly:monthly, spots:spotRows, periods:periods, baits:baitRows, rigs:rigRows,
+    windows:windows, nextTrip:nextTrip, lastDone:lastDone, today:todayInfo, perSession:perSession,
+    achievements:achievements, catchRows:catchRows, liveAgg:liveAgg, doneAgg:doneAgg
+  };
+}
+function stats(){ return computeStats(S.records); }
+function spotName(id){ var r=byId(id); return r?r.title:''; }
+function typeLabel(t){ return LABEL[t]||t; }
+
+/* ---------------- 骨架 ---------------- */
+var viewEl, topEl, tabEl, toastEl, sheetEl, maskEl, devEl, fileEl;
+function $(id){ return document.getElementById(id); }
+function toast(msg, isErr){
+  toastEl.textContent=msg; toastEl.className='show'+(isErr?' err':'');
+  clearTimeout(toast._t);
+  toast._t=setTimeout(function(){ toastEl.className=''; },2400);
+}
+function openSheet(html){ maskEl.classList.add('show'); sheetEl.innerHTML=html; sheetEl.classList.add('show'); }
+function closeSheet(){ maskEl.classList.remove('show'); sheetEl.classList.remove('show'); sheetEl.innerHTML=''; }
+function imgFail(im){
+  var host=im.parentNode;
+  if(!host || host.querySelector('.errart')) return;
+  im.style.display='none';
+  var d=document.createElement('div');
+  d.className='errart';
+  d.style.height='100%';
+  d.innerHTML='<img src="assets/illus/fallback.svg" alt="图片没取回来"><div class="cap" style="display:flex;align-items:center;justify-content:center;gap:6px">这张照片没取回来 <button class="btn" data-act="retry-img" style="height:44px;min-height:44px;min-width:44px;padding:0 8px;font-size:11px">重新加载</button></div>';
+  host.appendChild(d);
+}
+function wireImages(root){
+  Array.prototype.forEach.call(root.querySelectorAll('img[data-full]'), function(im){
+    if(im.dataset.wired) return; im.dataset.wired='1';
+    /* 一次加载失败就直接换主题插画 + 重新加载按钮，不先换成另一张图 */
+    im.addEventListener('error', function(){ imgFail(im); });
+    if(im.complete && im.naturalWidth===0){ imgFail(im); }
+  });
+}
+function retryImgs(){ Array.prototype.forEach.call(viewEl.querySelectorAll('.errart'), function(box){
+  var host=box.parentNode, im=host.querySelector('img[data-full]');
+  box.remove();
+  if(im){ im.style.display=''; im.dataset.stage=''; im.src='assets/photos/'+im.getAttribute('data-full')+'.webp'; }
+}); toast('重新取一次'); }
+
+/* ---------------- 路由 ---------------- */
+var route = {name:'home', p:[], q:{}};
+function parseHash(){
+  var raw=(location.hash||'#/home').replace(/^#/,'');
+  var qs='', qi=raw.indexOf('?');
+  if(qi>=0){ qs=raw.slice(qi+1); raw=raw.slice(0,qi); }
+  var parts=raw.split('/').filter(Boolean);
+  var q={}; qs.split('&').forEach(function(kv){ if(!kv) return; var a=kv.split('='); q[decodeURIComponent(a[0])]=decodeURIComponent(a[1]||''); });
+  return {name:parts[0]||'home', p:parts.slice(1), q:q};
+}
+var skipHash=false;
+function go(hash, replace){
+  var next='#'+hash;
+  if(location.hash!==next){
+    skipHash=true;
+    if(replace) location.replace(next); else location.hash=next;
+  }
+  render();
+}
+function render(){
+  route=parseHash();
+  var fn=PAGES[route.name]||PAGES.home;
+  var out=fn(route);
+  topEl.innerHTML=out.bar||'';
+  viewEl.innerHTML=out.body;
+  viewEl.style.paddingBottom = out.noTabs ? '16px' : 'calc(var(--tabh) + 16px)';
+  tabEl.innerHTML = out.noTabs ? '' : tabHTML(route.name);
+  tabEl.style.display = out.noTabs ? 'none' : 'grid';
+  wireImages(topEl); wireImages(viewEl);
+  closeSheet();
+  viewEl.scrollTop=0;
+}
+var TABS=[['home','今日','i-calendar'],['records','记录','i-catch'],['plan','出击','i-spot'],['insight','洞察','i-chart'],['species','图鉴','i-fish']];
+function tabHTML(cur){
+  return TABS.map(function(t){
+    return '<button class="tab'+(cur===t[0]?' on':'')+'" data-act="tab" data-v="'+t[0]+'">'+ic(t[2])+'<span>'+t[1]+'</span></button>';
+  }).join('');
+}
+function masthead(){
+  return '<div class="mast">'+
+    '<img class="logo" src="assets/brand/logo.svg" alt="鱼迹">'+
+    '<div class="grow"><div class="date">'+fullCN(todayStr())+' '+wdCN(todayStr())+'</div></div>'+
+    '<button class="iconbtn" data-act="go" data-v="settings" aria-label="设置">'+ic('i-gear')+'</button></div>';
+}
+function phead(title, why, btnLabel, act, actV){
+  return '<div class="phead"><div class="t"><h1>'+h(title)+'</h1><div class="why">'+h(why)+'</div></div>'+
+    (btnLabel?('<button class="btn lake" data-act="'+(act||'primary')+'"'+(actV!=null?(' data-v="'+h(actV)+'"'):'')+'>'+btnLabel+'</button>'):'')+'</div>';
+}
+function subbar(title, sub, right){
+  return '<div class="subbar"><button class="iconbtn" data-act="back" aria-label="返回">'+ic('i-back')+'</button>'+
+    '<div class="st"><h1>'+h(title)+'</h1><div class="ss">'+h(sub||'')+'</div></div>'+(right||'')+'</div>';
+}
+
+/* ================= 今日 ================= */
+var PAGES = {};
+PAGES.home = function(){
+  var st = stats();
+  var today = todayStr();
+  if(!S.records.length){
+    return {bar: masthead(),
+      body:'<div class="empty"><img src="assets/illus/empty_state.svg" alt="空渔网与平静水面" data-full="empty_state">'+
+        '<div class="et">册子还是空的</div><div class="es">第一竿落水之前，先把它记下来。钓点、天气、渔获都会长在这本册子里。</div>'+
+        '<button class="btn lake block" data-act="add">记第一竿</button></div>'};
+  }
+  var tasks = S.records.filter(function(r){ return r.type==='task'; });
+  var pending = tasks.filter(function(r){ return r.status!=='已完成'; });
+  var recent = S.records.filter(function(r){ return r.status!=='计划中' && String(r.date).slice(0,10)<=today; })
+    .sort(function(a,b){ return a.date<b.date?1:-1; }).slice(0,3);
+  var gotAch = st.achievements.filter(function(a){ return a.got; });
+
+  var bar = masthead() + phead('今日','三秒看清：今天该干什么、最近一次怎么样、下次去哪','记一笔','primary');
+
+  var hero = '<div class="hero">'+imgTag('hero_dawn_lake','清晨的水库大水面','ph')+
+    '<div class="dateTag">'+fullCN(today).slice(5)+' '+wdCN(today)+'</div>'+
+    '<button class="pin" data-act="go" data-v="records?type=spot" aria-label="看钓点">'+
+      '<img src="assets/map/water_map.svg" alt="水域地图" data-map>'+
+      '<span class="cap"><b>我的水域</b><span>'+(st.counts.spots||0)+' 个钓点</span></span>'+
+    '</button></div>';
+
+  var strip = '';
+  if(st.today){
+    strip = '<div class="strip"><div class="sk">正在钓</div><h3>'+h(st.today.spotTitle)+'</h3>'+
+      '<div class="meta num">'+h(st.today.start)+' 下竿 · 已 '+st.today.count+' 尾 / '+kg(st.today.weight)+' kg</div>'+
+      '<div class="acts"><button class="btn" data-act="add-catch">记一尾</button>'+
+      '<button class="btn lake" data-act="end-session" data-v="'+h(st.today.id)+'">收竿</button></div></div>';
+  } else if(st.nextTrip){
+    strip = '<div class="strip plan"><div class="sk">下一程</div><h3>'+h(st.nextTrip.title)+'</h3>'+
+      '<div class="meta num">'+st.nextTrip.days+' 天后 · '+mdCN(st.nextTrip.date)+' · '+h(st.nextTrip.period)+'</div>'+
+      '<div class="acts"><button class="btn" data-act="go" data-v="detail/session/'+h(st.nextTrip.id)+'">看这场</button>'+
+      '<button class="btn lake" data-act="add">再排一场</button></div></div>';
+  }
+
+  var taskBlock = pending.length ?
+    ('<div class="sec"><div class="sec-h"><span class="t"><span class="no">01</span>今天该办</span>'+
+      '<button class="more" data-act="go" data-v="records?type=task">全部 '+tasks.length+' 条</button></div>'+
+      pending.slice(0,3).map(function(t){
+        return '<div class="task" data-act="toggle-task" data-v="'+t.id+'" role="checkbox" aria-checked="false" tabindex="0">'+
+          '<span class="box" aria-hidden="true">'+ic('i-check')+'</span>'+
+          '<span class="tt">'+h(t.title)+'</span><span class="due num">'+mdCN(t.date)+'</span></div>';
+      }).join('')+'</div>')
+    : ('<div class="sec"><div class="sec-h"><span class="t"><span class="no">01</span>今天该办</span></div>'+
+       '<div class="row" data-act="add"><span class="th">'+ic('i-check')+'</span><span class="bd"><span class="t">今天该办的事都清了</span>'+
+       '<span class="m">顺手记一笔，明天少想一次</span></span>'+ic('i-chevron','chev')+'</div></div>');
+
+  var numbers = '<div class="sec"><div class="sec-h"><span class="t"><span class="no">02</span>册子里的数</span>'+
+    '<button class="more" data-act="go" data-v="insight">洞察</button></div>'+
+    '<div class="statrow">'+
+      '<button class="stat" data-act="go" data-v="plan"><span class="k">已收竿</span><span class="v num">'+st.trips.done+'<small>场</small></span>'+
+        '<span class="s">含 '+(st.trips.done-st.trips.hit)+' 场空军</span></button>'+
+      '<button class="stat" data-act="go" data-v="insight"><span class="k">命中率</span><span class="v num">'+r1(st.trips.hitRate)+'<small>%</small></span>'+
+        '<span class="s">'+st.trips.hit+' / '+st.trips.done+' 场有鱼</span></button>'+
+      '<div class="row2">'+
+        '<button class="stat" data-act="go" data-v="records?type=catch"><span class="k">渔获</span><span class="v num">'+st.catch.total+'<small>尾</small></span>'+
+          '<span class="s">'+kg(st.catch.weight)+' kg</span></button>'+
+        '<button class="stat" data-act="go" data-v="species"><span class="k">场均</span><span class="v num">'+r1(st.trips.avgPerSession)+'<small>尾</small></span>'+
+          '<span class="s">鱼种 '+st.species.unlocked+' / '+st.species.total+'</span></button>'+
+      '</div>'+
+    '</div>'+
+    '<div class="achline">'+ic('i-catch','type-ic')+'<span>成就 <b>'+gotAch.length+' / '+st.achievements.length+'</b> 点亮</span></div></div>';
+
+  var last = st.lastDone ?
+    ('<div class="sec"><div class="sec-h"><span class="t"><span class="no">03</span>最近一次</span>'+
+      '<button class="more" data-act="go" data-v="detail/session/'+h(st.lastDone.id)+'">看这场</button></div>'+
+      '<button class="last" data-act="go" data-v="detail/session/'+h(st.lastDone.id)+'">'+
+        '<span class="th">'+(st.lastDone.cover?imgTag(st.lastDone.cover,st.lastDone.spotTitle):ic('i-catch','type-ic'))+'</span>'+
+        '<span class="bd"><span class="sp">'+h(st.lastDone.spotTitle)+'</span>'+
+        '<span class="n num">'+mdCN(st.lastDone.date)+' '+h(st.lastDone.period)+' · '+st.lastDone.count+' 尾 '+kg(st.lastDone.weight)+' kg</span>'+
+        '<span class="note">'+h(st.lastDone.note||'')+'</span></span></button></div>')
+    : '';
+
+  var recents = '<div class="sec"><div class="sec-h"><span class="t"><span class="no">04</span>最近记录</span>'+
+    '<button class="more" data-act="go" data-v="records">全库</button></div><div class="rows">'+
+    recent.map(function(r){ return rowHTML(r); }).join('')+'</div></div>';
+
+  var stubs = gotAch.length ?
+    ('<div class="sec"><div class="sec-h"><span class="t"><span class="no">05</span>阶段成果</span>'+
+      '<button class="more" data-act="go" data-v="insight">全部</button></div></div>'+
+      '<div class="stubs">'+gotAch.slice(0,4).map(function(a){
+        return '<div class="stub">'+ic('i-check')+'<span>'+h(a.title)+'</span></div>';
+      }).join('')+'</div>') : '';
+
+  return {bar:bar, body: hero+strip+taskBlock+numbers+last+recents+stubs};
+};
+
+function statusPill(st){
+  var cls = st==='已完成'?'moss':(st==='进行中'?'rust':(st==='计划中'?'plain':''));
+  return '<span class="pill '+cls+'">'+h(st)+'</span>';
+}
+function rowHTML(r){
+  var st=stats();
+  var cover=r.cover;
+  var th = cover ? imgTag(cover,r.title,'',true) : '<span style="color:var(--lake)">'+ic(ICON[r.type]||'i-fish','type-ic')+'</span>';
+  return '<button class="row" data-rid="'+h(r.id)+'" data-act="open" data-v="'+r.type+'/'+r.id+'">'+
+    '<span class="th">'+th+'</span><span class="bd"><span class="t">'+h(r.title)+'</span>'+
+    '<span class="m"><span class="num">'+mdCN(r.date)+'</span><span>'+h(r.status)+'</span><span>'+metricOf(r,st)+'</span></span></span>'+
+    ic('i-chevron','chev')+'</button>';
+}
+function metricOf(r, st){
+  var f=r.fields||{};
+  if(r.type==='session') return (f.tails||0)+' 尾';
+  if(r.type==='catch') return (f.count||0)+' 尾 · '+kg(f.weight)+' kg';
+  if(r.type==='spot') return (f.sessions||0)+' 场';
+  if(r.type==='bait') return '出勤 '+(r.links&&r.links.times?r.links.times:0)+' 次';
+  if(r.type==='gear') return f.status||r.status||'';
+  if(r.type==='photo'){ var rr=r.links&&r.links.ref?byId(r.links.ref):null; return '关联 '+(rr?rr.title:'未关联'); }
+  if(r.type==='report') return f.month||'月报';
+  if(r.type==='task') return r.status==='已完成'?'已完成':'待办';
+  if(r.type==='species') { var row=st.species.list.filter(function(x){return x.id===r.id;})[0]; return row?row.count+' 尾':'未解锁'; }
+  if(r.type==='weather') return [f.sky,f.temp].filter(Boolean).join(' · ');
+  if(r.type==='water') return '水位'+(f.level||'')+(f.temp?' · '+f.temp+'℃':'');
+  if(r.type==='rig') return '场次 '+((r.links&&r.links.sessions)||0);
+  return '';
+}
+
+/* ================= 记录库 ================= */
+PAGES.records = function(rt){
+  var st=stats();
+  var q=(rt.q.q||'').trim();
+  var type=rt.q.type||'all';
+  var sort=rt.q.sort||'date';
+  var view=rt.q.view||'list';
+  var rg=rangeOf(rt.q);
+  var fstatus=rt.q.status||'';
+  var ftags=(rt.q.tags||'').split(',').filter(Boolean);
+  var list=S.records.filter(function(r){
+    if(type!=='all' && r.type!==type) return false;
+    if(fstatus && r.status!==fstatus) return false;
+    if(rg.from && r.date<rg.from) return false;
+    if(rg.to && r.date>rg.to) return false;
+    if(ftags.length){
+      var rt2=r.tags||[];
+      var hit=ftags.some(function(t){ return rt2.indexOf(t)>=0; });
+      if(!hit) return false;
+    }
+    if(!q) return true;
+    var hay=[r.title,r.note,r.status,(r.tags||[]).join(' ')].join(' ').toLowerCase();
+    return hay.indexOf(q.toLowerCase())>=0;
+  });
+  list.sort(function(a,b){
+    if(sort==='weight') return ((+b.fields.weight||+b.fields.biggest||0)-(+a.fields.weight||+a.fields.biggest||0));
+    if(sort==='tails') return ((+b.fields.count||+b.fields.tails||0)-(+a.fields.count||+a.fields.tails||0));
+    return a.date<b.date?1:-1;
+  });
+  var bar = masthead() + phead('册子','全库检索：'+st.counts.recordsTotal+' 条记录，搜、筛、排、进详情','记一条','primary');
+  var search = '<div class="searchrow"><div class="searchbox">'+ic('i-search')+
+    '<input id="q" type="search" placeholder="搜标题 / 备注 / 标签" value="'+h(q)+'" aria-label="搜索记录"></div>'+
+    '<button class="toolbtn" data-act="go" data-v="filter">'+ic('i-filter')+'筛选</button></div>';
+  var chips='<div class="chips"><button class="chip'+(type==='all'?' on':'')+'" data-act="ftype" data-v="all">全部<span class="n">'+st.counts.recordsTotal+'</span></button>'+
+    TYPES.map(function(t){ return '<button class="chip'+(type===t?' on':'')+'" data-act="ftype" data-v="'+t+'">'+typeLabel(t)+
+      '<span class="n">'+S.records.filter(function(r){return r.type===t;}).length+'</span></button>'; }).join('')+'</div>';
+  var toolbar='<div class="toolbar"><div class="cnt">筛出 <b>'+list.length+'</b> 条'+
+    ((type!=='all'||q||rg.from||rg.to||fstatus||ftags.length)?' · <button class="more" data-act="clearfilter">清除</button>':'')+'</div>'+
+    '<button class="toolbtn" data-act="sort">'+ic('i-filter')+(sort==='date'?'日期 ↓':(sort==='weight'?'重量 ↓':'尾数 ↓'))+'</button></div>';
+  var body = search+chips+toolbar;
+  if(type==='spot'){
+    body += '<div class="seg"><button class="'+(view==='list'?'on':'')+'" data-act="spotview" data-v="list">列表</button>'+
+      '<button class="'+(view==='map'?'on':'')+'" data-act="spotview" data-v="map">地图</button></div>';
+    if(view==='map'){
+      body += '<div style="padding:0 13px 10px;position:relative">'+
+        '<img src="assets/map/water_map.svg" alt="水域地图" style="width:100%;height:auto;display:block;border:1px solid var(--line);background:var(--paper-2)" data-map-big>'+
+        '<div class="tiny muted center" style="padding-top:5px">钉子在图上，点一条记录看详情</div></div>'+
+        '<div class="rows" style="padding:0 13px 8px">'+list.map(function(r){ return rowHTML(r); }).join('')+'</div>';
+    }
+  }
+  if(!list.length){
+    if(!S.records.length){
+      body += '<div class="empty"><img src="assets/illus/empty_state.svg" alt="空渔网" data-full="empty_state">'+
+        '<div class="et">册子还是空的</div><div class="es">第一场出击、第一条渔获，都从记一笔开始。</div>'+
+        '<button class="btn lake block" data-act="add">记第一竿</button></div>';
+    }else{
+      body += '<div class="empty"><img src="assets/illus/empty_state.svg" alt="空渔网" data-full="empty_state">'+
+        '<div class="et">没有找到</div><div class="es">「'+(q?h(q):typeLabel(type))+'」在册子里没有对上。清掉条件，或者换个词。</div>'+
+        '<button class="btn block" data-act="clearfilter">一键清除</button></div>';
+    }
+    return {bar:bar, body:body};
+  }
+  if(!(type==='spot'&&view==='map')){
+    body += '<div class="rows" style="padding:0 13px 8px">'+list.map(function(r){ return rowHTML(r); }).join('')+'</div>';
+  }
+  body += '<div style="padding:6px 13px 14px"><button class="btn block" data-act="add">＋ 记一条</button></div>';
+  return {bar:bar, body:body};
+};
+
+/* ================= 出击 ================= */
+PAGES.plan = function(rt){
+  var st=stats();
+  var month=rt.q.month||monthOf(todayStr());
+  var day=rt.q.day||'';
+  var first=month+'-01';
+  var days=new Date(Date.UTC(+month.slice(0,4),+month.slice(5,7),0)).getUTCDate();
+  var lead=(new Date(pd(first)).getUTCDay()+6)%7;
+  var byDay={};
+  S.records.filter(function(r){ return r.type==='session'; }).forEach(function(s){
+    if(monthOf(s.date)===month){ (byDay[s.date]=byDay[s.date]||[]).push(s); }
+  });
+  var cells='';
+  ['一','二','三','四','五','六','日'].forEach(function(w){ cells+='<div class="wd">'+w+'</div>'; });
+  for(var i=0;i<lead;i++) cells+='<div class="cell out"></div>';
+  for(var d=1;d<=days;d++){
+    var ds=month+'-'+pad(d), list=byDay[ds]||[];
+    var cls='cell'+(ds===todayStr()?' today':'')+(ds===day?' sel':'');
+    cells+='<button class="'+cls+'" data-act="pday" data-v="'+ds+'" aria-label="'+ds+'">'+d+
+      '<span class="dots">'+list.slice(0,3).map(function(s){
+        return '<i class="'+(s.status==='已完成'?'done':(s.status==='进行中'?'doing':'plan'))+'"></i>';
+      }).join('')+'</span></button>';
+  }
+  var cal='<div class="calhead"><button class="iconbtn" data-act="pmonth" data-v="-1" aria-label="上个月">'+ic('i-back')+'</button>'+
+    '<div class="m">'+month.slice(0,4)+' 年 '+(+month.slice(5,7))+' 月</div>'+
+    '<button class="iconbtn" data-act="pmonth" data-v="1" aria-label="下个月"><span style="transform:rotate(180deg);display:flex">'+ic('i-back')+'</span></button></div>'+
+    '<div class="cal">'+cells+'</div>'+
+    '<div class="tiny muted center" style="padding:5px 13px 0">实心＝已收竿 · 朱砂圈＝正在钓 · 空心＝计划中</div>';
+
+  var rows=st.perSession.filter(function(s){ return day? s.date===day : true; });
+  var tl = rows.length ? ('<div class="sec"><div class="sec-h"><span class="t"><span class="no">02</span>'+(day? mdCN(day)+' 这一天':'时间轴')+'</span>'+
+      '<span class="tiny muted">'+rows.length+' 场</span></div></div><div class="tl">'+
+      rows.map(function(s){
+        var extra = s.status==='计划中'
+          ? ('<span class="num">'+(s.date>=todayStr()?('还有 '+diffDays(todayStr(),s.date)+' 天'):'已过期')+'</span>'+
+             '<span class="nowrap" style="max-width:148px;display:inline-block;vertical-align:bottom">'+h((s.rec.note||'').slice(0,16))+'…</span>')
+          : ('<span class="num">'+s.count+' 尾 · '+kg(s.weight)+' kg</span>');
+        return '<button class="tlrow" data-act="open" data-v="session/'+h(s.id)+'">'+
+          '<span class="d"><b>'+mdCN(s.date)+'</b>'+wdCN(s.date)+'</span>'+
+          '<span class="bd"><span class="t">'+h(s.spotTitle||'未记钓点')+(s.period?(' · '+h(s.period)):'')+'</span>'+
+          '<span class="m" style="display:flex;gap:7px;flex-wrap:wrap">'+extra+statusPill(s.status)+'</span></span></button>';
+      }).join('')+'</div>')
+    : ('<div class="empty" style="padding-top:14px"><img src="assets/illus/empty_state.svg" alt="还没有出击" data-full="empty_state">'+
+       '<div class="et">'+(day?'这天没有出击':'还没有出击记录')+'</div><div class="es">'+(day?'换个日子看看，或者排一次。':'排上第一场，日历就会长出标记。')+'</div>'+
+       '<button class="btn lake block" data-act="add-session">排第一次</button></div>');
+
+  var bar=masthead()+phead('出击','日历 + 时间轴：钓过哪、还要去哪','排一次出钓','primary');
+  return {bar:bar, body: cal+tl};
+};
+/* ================= 洞察 ================= */
+PAGES.insight = function(){
+  var st=stats();
+  if(!S.records.length){
+    return {bar: masthead() + phead('洞察','趋势、占比、命中与建议，全部从册子里现算','记一竿','primary'),
+      body:'<div class="empty"><img src="assets/illus/empty_state.svg" alt="空渔网与平静水面" data-full="empty_state">'+
+        '<div class="et">还没有记录，算不出趋势</div><div class="es">先记一场出击、一条渔获，这里才会长出柱子和结论。</div>'+
+        '<button class="btn lake block" data-act="add">记第一竿</button></div>'};
+  }
+  var monthly=st.monthly;
+  var maxTail=Math.max.apply(null,monthly.map(function(m){return m.tails;}).concat([1]));
+  var yMax=niceMax(maxTail);
+  var bars='<div class="chart"><div class="y"><span>'+yMax+'</span><span>'+Math.round(yMax/2)+'</span><span>0</span></div>'+
+    '<div class="plot"><div class="gl" style="top:50%"></div><div class="bars">'+
+    monthly.map(function(m){
+      var hh=Math.max(3,Math.round(m.tails/yMax*100));
+      return '<div class="bar" style="height:'+hh+'%"><span class="v">'+m.tails+'</span></div>';
+    }).join('')+'</div></div></div>'+
+    '<div class="glab"><span></span><div class="ms">'+monthly.map(function(m){ return '<span>'+m.month.slice(5)+' 月</span>'; }).join('')+'</div></div>';
+  var src='<div class="tiny muted center" style="padding:6px 13px 0">数据来源：'+st.trips.done+' 场已收竿出击、'+st.counts.catches+' 条渔获记录</div>';
+
+  var totalTails=st.catch.total||1;
+  var shares='<div class="sec"><div class="sec-h"><span class="t"><span class="no">02</span>鱼种占比</span>'+
+    '<button class="more" data-act="go" data-v="species">图鉴</button></div>'+
+    st.species.list.filter(function(s){return s.unlocked;}).map(function(s){
+      var p=Math.round(s.count/totalTails*100);
+      return '<div class="share"><span class="nm">'+fishIc(s.id,18)+'<span>'+h(s.title)+'</span></span>'+
+        '<span class="bar"><i style="width:'+p+'%"></i></span><span class="v num">'+s.count+' 尾</span></div>';
+    }).join('')+'</div>';
+
+  var spots='<div class="sec"><div class="sec-h"><span class="t"><span class="no">03</span>钓点表现</span>'+
+    '<button class="more" data-act="go" data-v="records?type=spot">全部</button></div>'+
+    '<table class="tbl"><thead><tr><th>钓点</th><th style="text-align:right">场次</th><th style="text-align:right">尾数</th><th style="text-align:right">命中</th></tr></thead><tbody>'+
+    st.spots.slice(0,6).map(function(s){
+      return '<tr data-act="go" data-v="spot/'+h(s.id)+'"><td>'+h(s.title)+'</td><td class="n">'+s.sessions+'</td><td class="n">'+s.tails+'</td><td class="n">'+r1(s.hitRate)+'%</td></tr>';
+    }).join('')+'</tbody></table></div>';
+
+  var maxP=Math.max.apply(null,st.periods.map(function(p){return Math.max(p.avg,1);}));
+  var periods='<div class="sec"><div class="sec-h"><span class="t"><span class="no">04</span>出钓时段</span><span class="tiny muted">场均尾数</span></div>'+
+    st.periods.map(function(p){
+      var w=Math.round(p.avg/maxP*100);
+      return '<div class="share"><span class="nm"><span>'+p.period+'</span></span>'+
+        '<span class="bar"><i style="width:'+w+'%"></i></span><span class="v num">'+r1(p.avg)+' 尾</span></div>';
+    }).join('')+'</div>';
+
+  var tips=[];
+  if(st.trips.done>0 && st.trips.hit<st.trips.done) tips.push('有 '+(st.trips.done-st.trips.hit)+' 场空军，出发前先看水位与风向');
+  var bestP=st.periods.slice().sort(function(a,b){return b.avg-a.avg;})[0];
+  if(bestP && bestP.sessions>0) tips.push(bestP.period+'钓场均 '+r1(bestP.avg)+' 尾，把窗口压在'+bestP.period);
+  if(st.species.unlocked<st.species.total) tips.push('还差 '+(st.species.total-st.species.unlocked)+' 种鱼，换水层试试');
+  var waterRecs=S.records.filter(function(r){return r.type==='water' && r.fields && r.fields.temp;})
+    .sort(function(a,b){return a.date<b.date?1:-1;});
+  if(waterRecs[0] && +waterRecs[0].fields.temp < 12 && st.lastDone && st.lastDone.count>0){
+    tips.push('水温 '+waterRecs[0].fields.temp+'℃，鱼已退到深坑，红虫拉饵比商品饵稳');
+  }
+  if(st.nextTrip) tips.push('下一程 '+st.nextTrip.title+'，'+st.nextTrip.days+' 天后，先看两天风');
+  var tipHTML='<div class="sec"><div class="sec-h"><span class="t"><span class="no">05</span>从数据里推出来的</span></div>'+
+    tips.slice(0,4).map(function(t){ return '<div class="tip">'+ic('i-chart')+'<span>'+h(t)+'</span></div>'; }).join('')+'</div>';
+
+  var got=st.achievements.filter(function(a){return a.got;}).length;
+  var achs='<div class="sec"><div class="sec-h"><span class="t"><span class="no">06</span>成就墙</span>'+
+    '<span class="tiny muted">'+got+' / '+st.achievements.length+' 点亮</span></div><div class="achs">'+
+    st.achievements.map(function(a){
+      return '<div class="ach'+(a.got?' got':'')+'" data-act="ach" data-v="'+a.id+'">'+ic('i-check')+
+        '<span class="tt">'+h(a.title)+'</span></div>';
+    }).join('')+'</div></div>';
+
+  var maxInfo=st.catch.maxSingle;
+  var bar=masthead()+phead('洞察','趋势、占比、命中与建议，全部从册子里现算','生成月报','primary');
+  var body='<div class="sec"><div class="statrow">'+
+      '<button class="stat" data-act="go" data-v="records?type=session"><span class="k">命中率</span><span class="v num">'+r1(st.trips.hitRate)+'<small>%</small></span>'+
+        '<span class="s">'+st.trips.hit+' / '+st.trips.done+' 场有鱼</span></button>'+
+      '<button class="stat" data-act="go" data-v="records?type=catch"><span class="k">场均</span><span class="v num">'+r1(st.trips.avgPerSession)+'<small>尾</small></span>'+
+        '<span class="s">'+st.catch.total+' 尾</span></button>'+
+      '<div class="row2"><button class="stat" style="grid-column:span 2" data-act="go" data-v="detail/catch/'+h(maxInfo.id||'')+'">'+
+        '<span class="k">最大单尾</span><span class="v num">'+kg(maxInfo.value)+'<small>kg</small></span>'+
+        '<span class="s">'+h(maxInfo.title||'')+(maxInfo.spot?' · '+h(maxInfo.spot):'')+'</span></button></div>'+
+    '</div></div>'+
+    '<div class="sec"><div class="sec-h"><span class="t"><span class="no">01</span>月度趋势</span><span class="tiny muted">尾数</span></div>'+bars+'</div>'+src+
+    shares+spots+periods+tipHTML+achs;
+  return {bar:bar, body:body};
+};
+function niceMax(v){ if(!(v>0)) return 1; var p=Math.pow(10,Math.floor(Math.log10(v))); return Math.ceil(v/(p/4))*(p/4); }
+function addMonths(s,n){
+  var a=String(s).split('-'), y=+a[0], m=+a[1]+n;
+  while(m<1){ m+=12; y--; } while(m>12){ m-=12; y++; }
+  return y+'-'+pad(m)+'-'+String(s).slice(8,10);
+}
+function rangeOf(q){
+  var t=todayStr(), from='', to='';
+  if(q.range==='week'){ from=weekStart(t); to=addDays(from,6); }
+  else if(q.range==='month'){ from=monthOf(t)+'-01'; to=monthOf(t)+'-31'; }
+  else if(q.range==='3m'){ from=addMonths(t,-3); to=t; }
+  else if(q.range==='custom'){ from=q.from||''; to=q.to||''; }
+  return {from:from, to:to};
+}
+
+/* ================= 图鉴 / 相册 ================= */
+PAGES.species = function(rt){
+  var st=stats();
+  var tab=rt.q.tab||'fish';
+  var bar=masthead()+phead('图鉴','鱼种与底片：认得的鱼，拍过的水','记一条','primary');
+  var seg='<div class="seg"><button class="'+(tab==='fish'?'on':'')+'" data-act="spectab" data-v="fish">鱼种</button>'+
+    '<button class="'+(tab==='album'?'on':'')+'" data-act="spectab" data-v="album">相册</button></div>';
+  var body;
+  if(tab==='fish' && !st.species.list.length){
+    body=seg+'<div class="empty"><img src="assets/illus/empty_state.svg" alt="空渔网" data-full="empty_state">'+
+      '<div class="et">图鉴还是空的</div><div class="es">先把认得的鱼记下来，钓到一条就解锁一格。</div>'+
+      '<button class="btn lake block" data-act="add-species">记一种鱼</button></div>';
+  } else if(tab==='fish'){
+    body=seg+'<div class="sgrid">'+st.species.list.map(function(sp){
+      return '<button class="scard'+(sp.unlocked?'':' locked')+'" data-act="open" data-v="species/'+h(sp.id)+'">'+
+        '<span class="sil">'+fishIc(sp.id,54)+'</span>'+
+        '<span class="nm">'+h(sp.title)+'</span>'+
+        '<span class="sub">'+h((sp.rec.fields&&sp.rec.fields.layer)||'')+' · '+h((sp.rec.fields&&sp.rec.fields.temp)||'')+'</span>'+
+        '<span class="badge">'+(sp.unlocked?('已解锁 · '+sp.count+' 尾'):'未解锁')+'</span></button>';
+    }).join('')+'</div>'+
+    '<div class="tiny muted center" style="padding:8px 13px 12px">解锁 '+st.species.unlocked+' / '+st.species.total+' 种</div>';
+  } else {
+    var photos=S.records.filter(function(r){ return r.type==='photo'; });
+    var groups={};
+    photos.forEach(function(p){ (groups[monthOf(p.date)]=groups[monthOf(p.date)]||[]).push(p); });
+    var keys=Object.keys(groups).sort().reverse();
+    body=seg+(photos.length? keys.map(function(m){
+      return '<div class="sec"><div class="sec-h"><span class="t"><span class="no">·</span>'+m.slice(0,4)+' 年 '+(+m.slice(5,7))+' 月</span>'+
+        '<span class="tiny muted">'+groups[m].length+' 张</span></div></div><div class="pgrid">'+
+        groups[m].map(function(p){
+          return '<button class="ptile" data-act="photo" data-v="'+h(p.id)+'">'+
+            imgTag(p.cover,p.title,'',false)+
+            '<span class="cap"><span class="nowrap">'+h(p.title)+'</span><span class="num">'+mdCN(p.date)+'</span></span></button>';
+        }).join('')+'</div>';
+    }).join('') : ('<div class="empty"><img src="assets/illus/empty_state.svg" alt="相册还是空的" data-full="empty_state">'+
+      '<div class="et">相册还是空的</div><div class="es">拍下的水面、鱼、钓位，都会落到这里。</div>'+
+      '<button class="btn lake block" data-act="add-photo">记一条照片</button></div>'));
+  }
+  return {bar:bar, body:body};
+};
+
+/* ================= 设置 ================= */
+PAGES.settings = function(){
+  var st=stats();
+  var size=0; try{ size=new Blob([JSON.stringify(S)]).size; }catch(e){ size=JSON.stringify(S).length; }
+  var bar=subbar('设置','提醒、分类、导出与本地存储','');
+  var body='<div class="sec"><div class="sec-h"><span class="t"><span class="no">01</span>提醒</span></div>'+
+    '<button class="row" data-act="toggle-remind"><span class="th">'+ic('i-check')+'</span><span class="bd"><span class="t">出发提醒</span>'+
+    '<span class="m">计划场次提前一天在首页提醒</span></span><span class="pill '+(S.settings.remind!==false?'moss':'plain')+'">'+(S.settings.remind!==false?'开':'关')+'</span></button></div>'+
+    '<div class="sec"><div class="sec-h"><span class="t"><span class="no">02</span>分类</span><span class="tiny muted">'+TYPES.length+' 类</span></div>'+
+    TYPES.map(function(t){
+      return '<div class="row" data-act="go" data-v="records?type='+t+'"><span class="th">'+ic(ICON[t])+'</span>'+
+        '<span class="bd"><span class="t">'+typeLabel(t)+'</span><span class="m">'+
+        S.records.filter(function(r){return r.type===t;}).length+' 条</span></span>'+ic('i-chevron','chev')+'</div>';
+    }).join('')+'</div>'+
+    '<div class="sec"><div class="sec-h"><span class="t"><span class="no">03</span>数据</span></div>'+
+      '<button class="row" data-act="export"><span class="th">'+ic('i-photo')+'</span><span class="bd"><span class="t">导出 JSON</span>'+
+      '<span class="m">鱼迹-导出-'+todayStr().replace(/-/g,'')+'.json</span></span>'+ic('i-chevron','chev')+'</button>'+
+      '<div class="kv"><div class="r"><span class="k">已存</span><span class="v">'+S.records.length+' 条 · 约 '+(size/1024).toFixed(1)+' KB</span></div>'+
+      '<div class="r"><span class="k">位置</span><span class="v txt">这台设备的浏览器里</span></div>'+
+      '<div class="r"><span class="k">状态</span><span class="v txt">'+(storeOk?'正常读写':'读写受限，改动只在本次')+'</span></div></div></div>'+
+    '<div class="sec"><div class="sec-h"><span class="t"><span class="no">04</span>关于</span></div>'+
+      '<div class="kv"><div class="r"><span class="k">版本</span><span class="v">v1</span></div>'+
+      '<div class="r"><span class="k">已收竿</span><span class="v txt">状态完成且日期不晚于今天，才进场次与命中率</span></div>'+
+      '<div class="r"><span class="k">进行中</span><span class="v txt">渔获进总尾数，暂不计入场次</span></div>'+
+      '<div class="r"><span class="k">计划中</span><span class="v txt">不进任何尾数与次数</span></div></div></div>'+
+    '<div class="sec"><div class="sec-h"><span class="t"><span class="no">05</span>危险区</span></div>'+
+      '<button class="btn danger block" data-act="clear-ask">清空册子</button>'+
+      '<div class="tiny muted center" style="margin-top:6px">会删掉 '+S.records.length+' 条记录，不能恢复</div></div>'+
+    '<div style="height:8px"></div>';
+  return {bar:bar, body:body, noTabs:true};
+};
+/* ================= 详情 ================= */
+var FIELD_LABEL={
+  period:'时段',start:'开钓',end:'收竿',hour:'时长',sky:'天况',temp:'气温',pressure:'气压',waterTemp:'水温',
+  level:'水位',clarity:'浊度',flow:'流速',tails:'尾数',weight:'总重',biggest:'最大单尾',length:'体长',
+  time:'时间',released:'放流',water:'水域',where:'位置',depth:'最深',bank:'岸型',best:'最佳',drive:'车程',
+  fee:'费用',fish:'主攻鱼',latin:'学名',layer:'水层',season:'旺季',bait:'常见饵',habit:'习性',local:'本地分布',
+  kind:'类别',spec:'规格',target:'主攻鱼种',hook:'钩号',use:'用法',structure:'线组',line:'主线子线',
+  scene:'适用场景',key:'绑法要点',bought:'购入',status:'状态',mood:'心情',weather:'天气',verdict:'判断',
+  month:'月份',sessions:'场次',avg:'场均',hit:'命中',hitRate:'命中率',topSpecies:'主鱼',topSpot:'主场',
+  bestCatch:'最佳单尾',suggestion:'建议',file:'文件',thumb:'缩略',refType:'关联类型',ref:'关联对象',
+  spot:'钓点',note:'备注',day:'日期',days:'天数',count:'尾数',done:'完成',refId:'关联'
+};
+PAGES.detail = function(rt){
+  var type=rt.p[0], id=rt.p[1];
+  var r=byId(id);
+  if(!r) return {bar:subbar('记录','没找到'), body:'<div class="empty"><div class="et">这条不见了</div><div class="es">可能刚被删掉。回册子看看。</div><button class="btn" data-act="go" data-v="records">回册子</button></div>', noTabs:true};
+  var st=stats();
+  var fields=Object.keys(r.fields||{}).filter(function(k){ return r.fields[k]!=null && r.fields[k]!==''; });
+  var act=S.activity.filter(function(a){ return a.rid===r.id; }).slice(0,5);
+  var linksHTML=linkCards(r,st);
+  var hero = r.cover
+    ? '<div class="dhero"><img src="'+h(photoSrc(r.cover))+ '" alt="'+h(r.title)+'" data-full="'+h(r.cover)+'" data-act="photo" data-v="'+h(r.id)+'"></div>'
+    : '<div class="dhero plain"><div class="ph2">'+ic(ICON[r.type]||'i-fish')+'</div><div class="ptitle">'+h(r.title)+'</div></div>';
+  var bar=subbar(r.title, typeLabel(r.type)+' · '+mdCN(r.date),
+    '<button class="iconbtn" data-act="edit" data-v="'+h(r.id)+'" aria-label="编辑">'+ic('i-edit')+'</button>');
+  var body=hero+'<div class="dbody" data-detail="'+h(r.type)+'">'+(r.cover?('<h2>'+h(r.title)+'</h2>'):'')+
+    '<div class="dmeta">'+statusPill(r.status)+(r.tags||[]).filter(function(t){ return !STATUS_SET[t]; }).map(function(t){ return '<span class="tag">'+h(t)+'</span>'; }).join('')+'</div>'+
+    (r.note?('<div class="note">'+h(r.note)+'</div>'):'')+
+    '<div class="kv">'+
+      fields.map(function(k){
+        var v=r.fields[k];
+        if(Array.isArray(v)){
+          v=v.map(function(x){ var rr=byId(x); return rr?rr.title:x; }).join('、');
+        } else if(typeof v==='boolean'){ v=v?'是':'否'; }
+        else if(k==='weight'||k==='biggest'){ v=kg(v)+' kg'; }
+        else if((k==='temp'||k==='waterTemp')&&(typeof v==='number'||/^[0-9.]+$/.test(String(v)))){ v=v+'℃'; }
+        else if(k==='pressure'&&typeof v==='number'){ v=v+' hPa'; }
+        else if(k==='length'&&typeof v==='number'){ v=v+' cm'; }
+        var txt=/^[0-9.\-–—%℃]+/.test(String(v));
+        return '<div class="r"><span class="k">'+(FIELD_LABEL[k]||k)+'</span><span class="v '+(txt?'':'txt')+'">'+h(v)+'</span></div>';
+      }).join('')+
+      '<div class="r"><span class="k">日期</span><span class="v">'+h(r.date)+'</span></div>'+
+    '</div>'+linksHTML+
+    (act.length?('<div class="sec-h" style="margin-top:13px"><span class="t">这条的历史</span></div><div class="act">'+
+      act.map(function(a){ return '<div class="a"><span class="t num">'+h(a.at||'')+'</span><span>'+h(a.text)+'</span></div>'; }).join('')+'</div>'):'')+
+    '</div>'+
+    '<div class="actbar">'+
+      '<button class="btn" data-act="edit" data-v="'+h(r.id)+'">'+ic('i-edit')+'编辑</button>'+
+      mainAction(r)+
+      '<button class="btn danger" data-act="del-ask" data-v="'+h(r.id)+'">'+ic('i-trash')+'删除</button>'+
+    '</div>';
+  return {bar:bar, body:body, noTabs:true};
+};
+var STATUS_FLOW={
+  catch:['已入护','已放流'], session:['计划中','进行中','已完成'],
+  task:['待办','已完成'], gear:['在用','备用','待修','退役'],
+  spot:['常用','偶去'], species:['常见','少见','未见'], bait:['在用','缺货','待试'],
+  rig:['常用','备用'], weather:['已记录','待观察'], water:['已记录','待观察'],
+  photo:['已归档','精选'], report:['已生成'], task2:['待办','已完成']
+};
+function mainAction(r){
+  if(r.type==='session'){
+    if(r.status==='进行中') return '<button class="btn lake" data-act="end-session" data-v="'+h(r.id)+'">收竿</button>';
+    if(r.status==='计划中') return '<button class="btn lake" data-act="start-session" data-v="'+h(r.id)+'">开始这场</button>';
+    return '<button class="btn" data-act="toggle-status" data-v="'+h(r.id)+'">改回进行中</button>';
+  }
+  if(r.type==='task') return '<button class="btn moss" data-act="toggle-task" data-v="'+h(r.id)+'">'+(r.status==='已完成'?'改回待办':'勾掉')+'</button>';
+  var flow=STATUS_FLOW[r.type]||['待办','已完成'];
+  var nx=flow[(flow.indexOf(r.status)+1)%flow.length];
+  return '<button class="btn" data-act="cycle-status" data-v="'+h(r.id)+'">改成「'+nx+'」</button>';
+}
+function linkCards(r,st){
+  var out=[];
+  var l=r.links||{};
+  if(l.session){ var s=byId(l.session); if(s) out.push(['属于 '+mdCN(s.date)+' '+(spotName(s.links&&s.links.spot)||'这场')+' 这场出击', s.title, 'session/'+s.id]); }
+  if(l.spot){ var sp=byId(l.spot); if(sp) out.push(['钓点', sp.title, 'spot/'+sp.id]); }
+  if(l.species){ var fs=byId(l.species); if(fs) out.push(['鱼种', fs.title, 'species/'+fs.id]); }
+  if(l.bait){ var b=byId(l.bait); if(b) out.push(['饵料', b.title, 'bait/'+b.id]); }
+  if(l.rig){ var g=byId(l.rig); if(g) out.push(['钓组', g.title, 'rig/'+g.id]); }
+  if(l.ref){ var rr=byId(l.ref); if(rr) out.push(['关联', rr.title, rr.type+'/'+rr.id]); }
+  (l.baits||[]).forEach(function(id){ var x=byId(id); if(x) out.push(['饵料', x.title, 'bait/'+x.id]); });
+  (l.fish||[]).forEach(function(id){ var x=byId(id); if(x) out.push(['主攻鱼', x.title, 'species/'+x.id]); });
+  if(!out.length) return '';
+  return '<div class="sec-h" style="margin-top:13px"><span class="t">关联</span></div>'+
+    out.slice(0,5).map(function(o){
+      return '<button class="row" data-act="go" data-v="'+h(o[2])+'"><span class="th">'+ic('i-catch')+'</span>'+
+        '<span class="bd"><span class="t">'+h(o[1])+'</span><span class="m">'+h(o[0])+'</span></span>'+ic('i-chevron','chev')+'</button>';
+    }).join('');
+}
+PAGES.spot = function(rt){
+  var r=byId(rt.p[0]);
+  if(!r) return PAGES.detail(rt);
+  var st=stats();
+  var row=st.spots.filter(function(s){return s.id===r.id;})[0];
+  var sessions=st.perSession.filter(function(s){ return s.spot===r.id; });
+  var bar=subbar(r.title,'钓点 · '+h(r.fields.water||''),'<button class="iconbtn" data-act="edit" data-v="'+h(r.id)+'" aria-label="编辑">'+ic('i-edit')+'</button>');
+  var body='<div style="padding:10px 13px 0"><img src="assets/map/water_map.svg" alt="水域地图" style="width:100%;height:auto;display:block;border:1px solid var(--line);background:var(--paper-2)"></div>'+
+    '<div class="dbody"><h2>'+h(r.title)+'</h2>'+
+    '<div class="dmeta">'+statusPill(r.status)+(r.tags||[]).map(function(t){return '<span class="tag">'+h(t)+'</span>';}).join('')+'</div>'+
+    '<div class="statrow" style="margin-top:10px">'+
+      '<div class="stat"><span class="k">场次</span><span class="v num">'+(row?row.sessions:0)+'<small>场</small></span><span class="s">命中 '+r1(row?row.hitRate:0)+'%</span></div>'+
+      '<div class="stat"><span class="k">尾数</span><span class="v num">'+(row?row.tails:0)+'<small>尾</small></span><span class="s">'+kg(row?row.weight:0)+' kg</span></div>'+
+    '</div>'+
+    '<div class="kv">'+(r.note?('<div class="r"><span class="k">笔记</span><span class="v txt">'+h(r.note)+'</span></div>'):'')+
+      Object.keys(r.fields||{}).filter(function(k){return r.fields[k]!=null&&r.fields[k]!==''&&k!=='sessions';}).map(function(k){
+        var v=r.fields[k]; if(Array.isArray(v)) v=v.map(function(x){var q=byId(x);return q?q.title:x;}).join('、');
+        return '<div class="r"><span class="k">'+(FIELD_LABEL[k]||k)+'</span><span class="v txt">'+h(v)+'</span></div>';
+      }).join('')+'</div>'+
+    '<div class="sec-h" style="margin-top:13px"><span class="t">在这儿的出击</span></div>'+
+    (sessions.length?sessions.map(function(s){
+      return '<button class="row" data-act="go" data-v="session/'+h(s.id)+'"><span class="th">'+ic('i-calendar')+'</span>'+
+        '<span class="bd"><span class="t">'+mdCN(s.date)+' '+h(s.period||'')+' · '+h(s.status)+'</span>'+
+        '<span class="m"><span class="num">'+s.count+' 尾 · '+kg(s.weight)+' kg</span></span></span>'+ic('i-chevron','chev')+'</button>';
+    }).join(''):'<div class="row"><span class="bd"><span class="t">还没有在这儿钓过</span></span></div>')+
+    '</div>'+
+    '<div class="actbar"><button class="btn" data-act="edit" data-v="'+h(r.id)+'">编辑</button>'+
+    '<button class="btn lake" data-act="add-session-here" data-v="'+h(r.id)+'">在这儿排一场</button></div>';
+  return {bar:bar, body:body, noTabs:true};
+};
+
+/* ================= 新增 / 编辑 ================= */
+var FIELD_SETS={
+  session:[{k:'period',l:'时段',t:'select',o:['晨','午','夜','全天']},{k:'start',l:'开钓',t:'text',p:'06:10'},
+    {k:'end',l:'收竿',t:'text',p:'11:30'},{k:'status',l:'状态',t:'select',o:['已完成','进行中','计划中']},
+    {k:'spot',l:'钓点',t:'ref',ref:'spot'},{k:'tails',l:'尾数',t:'number'},{k:'weight',l:'总重 kg',t:'number',step:'0.01'}],
+  catch:[{k:'session',l:'所属出击',t:'ref',ref:'session'},{k:'count',l:'尾数',t:'number'},{k:'weight',l:'总重 kg',t:'number',step:'0.01'},
+    {k:'biggest',l:'最大单尾 kg',t:'number',step:'0.01'},{k:'length',l:'体长 cm',t:'number'},
+    {k:'species',l:'鱼种',t:'ref',ref:'species'},{k:'bait',l:'饵料',t:'ref',ref:'bait'},
+    {k:'released',l:'放流',t:'select',o:['入护','放流']}],
+  spot:[{k:'water',l:'水域类型',t:'text',p:'水库 / 河流 / 湖'},{k:'where',l:'位置',t:'text'},
+    {k:'depth',l:'最深',t:'text'},{k:'bank',l:'岸型',t:'text'},{k:'fee',l:'费用',t:'text'}],
+  weather:[{k:'sky',l:'天况',t:'select',o:['晴','多云','阴','小雨','大雨','雪']},{k:'temp',l:'气温',t:'text',p:'8–14℃'},
+    {k:'pressure',l:'气压',t:'text'},{k:'wind',l:'风力风向',t:'text'},{k:'verdict',l:'对鱼口的判断',t:'text'}],
+  water:[{k:'temp',l:'水温',t:'number',step:'0.1'},{k:'level',l:'水位',t:'select',o:['涨','平','退']},
+    {k:'clarity',l:'浊度',t:'text'},{k:'flow',l:'流速',t:'select',o:['缓','中','急']}],
+  species:[{k:'latin',l:'学名',t:'text'},{k:'layer',l:'水层',t:'text'},{k:'temp',l:'适温',t:'text'},
+    {k:'season',l:'旺季',t:'text'},{k:'local',l:'本地分布',t:'text'}],
+  bait:[{k:'kind',l:'类别',t:'text'},{k:'spec',l:'规格',t:'text'},{k:'depth',l:'水层',t:'text'},
+    {k:'hook',l:'钩号',t:'text'},{k:'use',l:'适用',t:'text'}],
+  rig:[{k:'structure',l:'线组结构',t:'text'},{k:'line',l:'主线子线',t:'text'},{k:'scene',l:'适用场景',t:'text'},
+    {k:'key',l:'绑法要点',t:'text'}],
+  gear:[{k:'kind',l:'类别',t:'text'},{k:'spec',l:'规格',t:'text'},{k:'bought',l:'购入年月',t:'text',p:'2022-10'},
+    {k:'weight',l:'自重',t:'text'},{k:'status',l:'状态',t:'select',o:['在用','备用','待修','退役']}],
+  photo:[{k:'ref',l:'关联对象',t:'ref',ref:'session'},{k:'spot',l:'拍摄钓点',t:'ref',ref:'spot'}],
+  task:[{k:'due',l:'到期',t:'date'}],
+  report:[{k:'month',l:'月份',t:'text',p:'2026-12'}]
+};
+var DEF_STATUS={session:'计划中',catch:'已入护',spot:'常用',weather:'待观察',water:'待观察',species:'常见',
+  bait:'在用',rig:'常用',gear:'在用',photo:'已归档',task:'待办',report:'已生成'};
+var draft=null;
+PAGES.add = function(rt){
+  if(!draft) draft={step:1,type:rt.q.type||'',fields:{},links:{},media:null,err:null};
+  return addBody(false);
+};
+PAGES.edit = function(rt){
+  var r=byId(rt.p[1]);
+  if(!r) return {bar:subbar('编辑','没找到'), body:'', noTabs:true};
+  if(!draft || draft.editId!==r.id){
+    draft={step:2,type:r.type,editId:r.id,title:r.title,date:r.date,status:r.status,
+      note:r.note||'',fields:Object.assign({},r.fields||{}),links:Object.assign({},r.links||{}),
+      media:r.cover||null,err:null};
+  }
+  return addBody(true);
+};
+function addBody(isEdit){
+  var d=draft;
+  var step=d.step;
+  var bar=subbar(isEdit?'编辑':'记一条',(typeLabel(d.type)||'未选类型')+' · 第 '+step+'/3 步','');
+  var steps='<div class="steps">'+
+    '<div class="s '+(step===1?'on':(step>1?'done':''))+'"><i>'+(step>1?'✓':'1')+'</i>选类型</div>'+
+    '<div class="s '+(step===2?'on':(step>2?'done':''))+'"><i>'+(step>2?'✓':'2')+'</i>填字段</div>'+
+    '<div class="s '+(step===3?'on':'')+'"><i>3</i>媒体与确认</div></div>';
+  if(step===1){
+    var grid=TYPES.map(function(t){
+      return '<button class="type'+(d.type===t?' on':'')+'" data-act="add-type" data-v="'+t+'">'+ic(ICON[t])+
+        '<span>'+typeLabel(t)+'</span><small>'+S.records.filter(function(r){return r.type===t;}).length+'</small></button>';
+    }).join('');
+    return {bar:bar, body:steps+'<div class="typegrid">'+grid+'</div>'+
+      '<div class="tiny muted center" style="padding:0 20px 14px">选一类，下一步只填几个核心字段。</div>'+
+      '<div class="actbar"><button class="btn lake block" data-act="add-next">下一步：'+typeLabel(d.type||'session')+'</button></div>', noTabs:true};
+  }
+  if(step===2){
+    var set=FIELD_SETS[d.type]||[];
+    var form='<div class="form">'+
+      '<div class="field"><label for="f-title">标题</label><input class="inp" id="f-title" data-f="title" type="text" value="'+h(d.title||'')+'" placeholder="'+h(sampleTitle(d.type))+'"></div>'+
+      '<div class="two"><div class="field"><label for="f-date">日期</label><input class="inp" id="f-date" data-f="date" type="date" value="'+h(d.date||todayStr())+'"></div>'+
+      '<div class="field"><label for="f-status">状态</label><select class="sel" id="f-status" data-f="status">'+
+      ['已完成','进行中','计划中','待办','已入护','已放流','待观察','常用','偶去','在用','备用','待修','退役','已归档','已生成','待试'].map(function(s){
+        return '<option value="'+s+'" '+((d.status||DEF_STATUS[d.type])===s?'selected':'')+'>'+s+'</option>';
+      }).join('')+'</select></div></div>'+
+      set.map(function(f){ return fieldHTML(f,d); }).join('')+
+      '<div class="field"><label for="f-note">备注</label><textarea class="ta" id="f-note" data-f="note" placeholder="一句有信息量的话">'+h(d.note||'')+'</textarea></div>'+
+      '</div><div class="actbar"><button class="btn" data-act="add-prev">上一步</button>'+
+      '<button class="btn lake" data-act="add-next">下一步：媒体</button></div>';
+    return {bar:bar, body:steps+form, noTabs:true};
+  }
+  var up = d.media
+    ? ('<div class="upload"><img src="'+h(d.media.indexOf('data:')===0?d.media:'assets/photos/'+d.media+'.webp')+'" alt="封面">'+
+       '<span class="u"><b>已选封面</b>会存进这台设备</span><button class="btn" data-act="clear-media">换掉</button></div>')
+    : ('<div class="upload">'+ic('i-photo')+'<span class="u"><b>传一张封面</b>JPG / PNG / WebP，8MB 以内，自动压到 1000px</span>'+
+       '<button class="btn" data-act="pick-file">选择</button></div>');
+  var errBox = d.err ? ('<div class="errart" style="margin:0 13px 9px;height:120px">'+
+      '<img src="assets/illus/fallback.svg" alt="上传失败"><div class="cap" style="display:flex;align-items:center;justify-content:center;gap:6px">'+h(d.err)+' <button class="btn" data-act="retry-upload" style="height:44px;min-height:44px;min-width:44px;padding:0 8px;font-size:11px">重试</button></div></div>') : '';
+  var summary='<div class="sec"><div class="sec-h"><span class="t">确认</span></div><div class="kv" style="margin-top:0">'+
+    '<div class="r"><span class="k">类型</span><span class="v txt">'+typeLabel(d.type)+'</span></div>'+
+    '<div class="r"><span class="k">标题</span><span class="v txt">'+h(d.title||'（未填）')+'</span></div>'+
+    '<div class="r"><span class="k">日期</span><span class="v">'+h(d.date||todayStr())+'</span></div>'+
+    '<div class="r"><span class="k">状态</span><span class="v txt">'+h(d.status||DEF_STATUS[d.type]||'')+'</span></div></div></div>';
+  return {bar:bar, body:steps+up+errBox+summary+
+    '<div class="actbar"><button class="btn" data-act="add-prev">上一步</button>'+
+    '<button class="btn lake" data-act="add-save">'+(isEdit?'保存修改':'记下来')+'</button></div>', noTabs:true};
+}
+function sampleTitle(t){
+  var m={session:'苕溪·瓶窑老闸 · 晨钓',catch:'鲫鱼 · 4 尾',spot:'湘湖·杨公堤外',weather:'阴 · 8–14℃',
+    water:'水温 9.6℃ · 水位涨',species:'鲫鱼',bait:'红虫拉饵',rig:'台钓悬坠双钩',gear:'台钓竿 4.5m',
+    photo:'阴天的湘湖',task:'补绑两副德州钓组',report:'12 月小结'};
+  return m[t]||'';
+}
+function fieldHTML(f,d){
+  var v = (f.t==='ref') ? ((d.links && d.links[f.k]) || '') : d.fields[f.k];
+  if(f.t==='ref'){
+    var pool=S.records.filter(function(r){ return r.type===f.ref; });
+    return '<div class="field"><label for="f-'+f.k+'">'+f.l+'</label><select class="sel" id="f-'+f.k+'" data-f="'+f.k+'">'+
+      '<option value="">— 选一个 —</option>'+pool.map(function(r){
+        return '<option value="'+r.id+'" '+(v===r.id?'selected':'')+'>'+h(r.title)+'</option>';
+      }).join('')+'</select></div>';
+  }
+  if(f.t==='select'){
+    return '<div class="field"><label for="f-'+f.k+'">'+f.l+'</label><select class="sel" id="f-'+f.k+'" data-f="'+f.k+'">'+
+      f.o.map(function(o){ return '<option '+(String(v)===o?'selected':'')+'>'+o+'</option>'; }).join('')+'</select></div>';
+  }
+  var tp=f.t==='number'?'number':(f.t==='date'?'date':'text');
+  return '<div class="field"><label for="f-'+f.k+'">'+f.l+'</label><input class="inp" id="f-'+f.k+'" data-f="'+f.k+'" type="'+tp+'"'+
+    (f.step?(' step="'+f.step+'"'):'')+' value="'+h(v==null?'':v)+'"'+(f.p?(' placeholder="'+h(f.p)+'"'):'')+'></div>';
+}
+
+/* ================= 筛选 / 大图 / 报告 ================= */
+PAGES.filter = function(){
+  var q0=parseHash().q;
+  var type=q0.type||'all';
+  var pool=S.records.filter(function(r){ return type==='all'||r.type===type; });
+  var statuses={};
+  pool.forEach(function(r){ if(r.status) statuses[r.status]=1; });
+  var statusList=Object.keys(statuses);
+  var tags={};
+  pool.forEach(function(r){ (r.tags||[]).forEach(function(t){ if(t) tags[t]=1; }); });
+  var tagList=Object.keys(tags).slice(0,18);
+  var curTags=(q0.tags||'').split(',').filter(Boolean);
+  var range=q0.range||'all';
+  var bar=subbar('筛选','时间 / 类型 / 状态 / 标签 / 排序','');
+  var timeRow='<div class="sec"><div class="sec-h"><span class="t">时间</span><span class="tiny muted">'+
+    ({week:'本周',month:'本月','3m':'近三个月',all:'全部',custom:'自定义'}[range]||'全部')+'</span></div>'+
+    '<div style="display:flex;gap:6px;flex-wrap:wrap">'+
+    [['all','全部'],['week','本周'],['month','本月'],['3m','近三个月'],['custom','自定义']].map(function(o){
+      return '<button class="chip'+(range===o[0]?' on':'')+'" data-act="rrange" data-v="'+o[0]+'">'+o[1]+'</button>';
+    }).join('')+'</div>'+
+    (range==='custom'
+      ? ('<div class="two" style="margin-top:8px"><div class="field"><label for="ffrom">起</label>'+
+         '<input class="inp" id="ffrom" data-role="from" type="date" value="'+h(q0.from||'')+'"></div>'+
+         '<div class="field"><label for="fto">止</label>'+
+         '<input class="inp" id="fto" data-role="to" type="date" value="'+h(q0.to||'')+'"></div></div>')
+      : '')+
+    '</div>';
+  var statusRow='<div class="sec"><div class="sec-h"><span class="t">状态</span><span class="tiny muted">'+(q0.status||'全部')+'</span></div>'+
+    '<div style="display:flex;gap:6px;flex-wrap:wrap">'+
+    '<button class="chip'+(!q0.status?' on':'')+'" data-act="fstatus" data-v="">全部</button>'+
+    statusList.map(function(s){ return '<button class="chip'+(q0.status===s?' on':'')+'" data-act="fstatus" data-v="'+h(s)+'">'+h(s)+'</button>'; }).join('')+
+    '</div></div>';
+  var tagRow='<div class="sec"><div class="sec-h"><span class="t">标签</span><span class="tiny muted">'+(curTags.length?('已选 '+curTags.length+' 个'):'可多选')+'</span></div>'+
+    '<div style="display:flex;gap:6px;flex-wrap:wrap">'+
+    tagList.map(function(t){ return '<button class="chip'+(curTags.indexOf(t)>=0?' on':'')+'" data-act="ftag" data-v="'+h(t)+'">'+h(t)+'</button>'; }).join('')+
+    (tagList.length?'':'<span class="tiny muted">当前结果里没有标签</span>')+
+    '</div></div>';
+    ['date','weight','tails'].map(function(s){
+      return '<button class="chip'+(q0.sort||'date')===s?' on':''+'" data-act="setsort" data-v="'+s+'">'+s+'</button>';
+    }).join('')+'</div></div>';
+  var body=timeRow+statusRow+tagRow+
+    '<div class="sec"><div class="sec-h"><span class="t">类型</span></div><div style="display:flex;gap:6px;flex-wrap:wrap">'+
+    '<button class="chip'+(!q0.type||q0.type==='all'?' on':'')+'" data-act="ftype" data-v="all">全部</button>'+
+    TYPES.map(function(t){ return '<button class="chip'+(q0.type===t?' on':'')+'" data-act="ftype" data-v="'+t+'">'+typeLabel(t)+'</button>'; }).join('')+
+    '</div></div>'+
+    '<div class="sec"><div class="sec-h"><span class="t">排序</span></div><div style="display:flex;gap:7px;flex-wrap:wrap">'+
+    [['date','日期 ↓'],['weight','重量 ↓'],['tails','尾数 ↓']].map(function(o){
+      return '<button class="chip'+((q0.sort||'date')===o[0]?' on':'')+'" data-act="setsort" data-v="'+o[0]+'">'+o[1]+'</button>';
+    }).join('')+'</div></div>'+
+    '<div class="actbar"><button class="btn" data-act="clearfilter">清除</button>'+
+    '<button class="btn lake" data-act="applyfilter">看结果</button></div>';
+  return {bar:bar, body:body, noTabs:true};
+};
+PAGES.photo = function(rt){
+  var p=byId(rt.p[0]);
+  if(!p) return {bar:'', body:'<div class="empty"><div class="et">照片不见了</div></div>', noTabs:true};
+  var photos=S.records.filter(function(r){ return r.type==='photo'; }).sort(function(a,b){ return a.date<b.date?1:-1; });
+  var i=photos.findIndex(function(x){ return x.id===p.id; });
+  var prev=photos[i+1], next=photos[i-1];
+  var rel=byId(p.links&&p.links.ref);
+  var bar=subbar(p.title,'照片 · '+h(p.date),'<button class="iconbtn" data-act="back" aria-label="关闭">'+ic('i-close')+'</button>');
+  var body='<div data-bigimg style="padding:8px 13px 0"><img src="'+h(photoSrc(p.cover))+ '" alt="'+h(p.title)+'" style="width:100%;height:auto;display:block;border:1px solid var(--line)" data-full="'+h(p.cover)+'"></div>'+
+    '<div class="dbody"><h2>'+h(p.title)+'</h2>'+
+    '<div class="dmeta">'+statusPill(p.status)+'<span class="tag">'+h(p.date)+'</span></div>'+
+    (p.note?('<div class="note">'+h(p.note)+'</div>'):'')+
+    (rel?('<div class="sec-h" style="margin-top:12px"><span class="t">关联</span></div>'+
+      '<button class="row" data-act="go" data-v="'+h(rel.type)+'/'+h(rel.id)+'"><span class="th">'+ic(ICON[rel.type])+'</span>'+
+      '<span class="bd"><span class="t">'+h(rel.title)+'</span><span class="m">'+typeLabel(rel.type)+'</span></span>'+ic('i-chevron','chev')+'</button>'):'')+
+    '</div>'+
+    '<div class="actbar">'+(prev?'<button class="btn" data-act="photo" data-v="'+h(prev.id)+'">上一张</button>':'')+
+    '<button class="btn" data-act="set-cover" data-v="'+h(p.id)+'">设为封面</button>'+
+    (next?'<button class="btn" data-act="photo" data-v="'+h(next.id)+'">下一张</button>':'')+'</div>';
+  return {bar:bar, body:body, noTabs:true};
+};
+PAGES.report = function(){
+  var st=stats();
+  var m=monthOf(todayStr());
+  var mm=st.monthly.filter(function(x){return x.month===m;})[0] || {month:m,sessions:0,tails:0,weight:0,hits:0,avg:0};
+  var topSp=st.species.list.filter(function(s){return s.unlocked;})[0];
+  var topSpot=st.spots[0];
+  var bar=subbar('月报',m.slice(0,4)+' 年 '+(+m.slice(5,7))+' 月','');
+  var body='<div class="dbody"><div class="tiny" style="letter-spacing:2px;color:var(--rust)">MONTHLY · '+m+'</div>'+
+    '<h2 style="font-size:24px;margin-top:4px">'+(+m.slice(5,7))+' 月小结</h2>'+
+    '<div class="kv" style="margin-top:12px">'+
+      '<div class="r"><span class="k">已收竿</span><span class="v">'+mm.sessions+' 场</span></div>'+
+      '<div class="r"><span class="k">尾数</span><span class="v">'+mm.tails+' 尾</span></div>'+
+      '<div class="r"><span class="k">总重</span><span class="v">'+kg(mm.weight)+' kg</span></div>'+
+      '<div class="r"><span class="k">场均</span><span class="v">'+(mm.sessions?r1(mm.avg)+' 尾':'待收竿')+'</span></div>'+
+      '<div class="r"><span class="k">有鱼场次</span><span class="v">'+mm.hits+' 场</span></div>'+
+      '<div class="r"><span class="k">最大单尾</span><span class="v">'+kg(monthMax(m).value)+' kg'+(monthMax(m).title?(' · '+h(monthMax(m).title)):'')+'</span></div>'+
+    '</div>'+
+    '<div class="note">'+(mm.sessions===0&&mm.tails>0?'这个月的鱼都出在进行中的那场里，收竿后数字才算完整。':(mm.sessions?('这个月出钓 '+mm.sessions+' 场，'+mm.tails+' 尾。'+h(suggestionText(st))):'这个月还没出海，先把计划排上。'))+'</div>'+
+    '<div class="sec-h" style="margin-top:14px"><span class="t">这个月的三个数</span></div>'+
+    '<div class="statrow">'+
+      '<button class="stat" data-act="go" data-v="records?type=catch"><span class="k">本月尾数</span><span class="v num">'+mm.tails+'<small>尾</small></span></button>'+
+      '<button class="stat" data-act="go" data-v="records?type=session"><span class="k">本月场次</span><span class="v num">'+mm.sessions+'<small>场</small></span></button>'+
+      '<div class="row2"><button class="stat" style="grid-column:span 2" data-act="go" data-v="species"><span class="k">册子里最常去 / 最常见</span>'+
+      '<span class="v num" style="font-size:17px">'+h(topSpot?topSpot.title:'还没有记录')+'</span><span class="s">'+h(topSp?topSp.title:'还没有解锁')+' · '+st.species.unlocked+' / '+st.species.total+' 种</span></button></div>'+
+    '</div></div>'+
+    '<div class="actbar"><button class="btn" data-act="go" data-v="insight">回洞察</button>'+
+    '<button class="btn lake" data-act="export-report">导出这份</button></div>';
+  return {bar:bar, body:body, noTabs:true};
+};
+function monthMax(m){
+  var best={value:0,title:''};
+  S.records.filter(function(r){ return r.type==='catch' && monthOf(r.date)===m; }).forEach(function(r){
+    var b=+r.fields.biggest||0;
+    if(b>best.value){ best={value:b, title:(r.tags||[])[0]||''}; }
+  });
+  return best;
+}
+function suggestionText(st){
+  var best=st.periods.slice().sort(function(a,b){return b.avg-a.avg;})[0];
+  if(st.trips.hit<st.trips.done) return '还有 '+(st.trips.done-st.trips.hit)+' 场空军，出发前看一眼水位。';
+  if(best&&best.sessions) return best.period+'钓场均 '+r1(best.avg)+' 尾，窗口压在'+best.period+'。';
+  return '继续记，数字会告诉你规律。';
+}
+/* ================= 交互 ================= */
+var TYPE_PREFIX={session:'S-',catch:'CK-',spot:'SP-',weather:'W-',water:'WT-',bait:'BT-',rig:'RG-',gear:'E-',photo:'PH-',task:'T-',report:'RP-',species:'f-new'};
+function newId(type){
+  var pre=TYPE_PREFIX[type]||'X-';
+  var max=0;
+  S.records.forEach(function(r){
+    if(String(r.id).indexOf(pre)===0){
+      var n=parseInt(String(r.id).slice(pre.length),10);
+      if(!isNaN(n)&&n>max) max=n;
+    }
+  });
+  return pre+(max+1<10?('0'+(max+1)):String(max+1));
+}
+function onClick(e){
+  var a=e.target.closest('[data-act]');
+  if(a){ handle(a.getAttribute('data-act'), a, e); return; }
+  var rid=e.target.closest('[data-rid]');
+  if(rid){ e.preventDefault(); handle('open', rid, e); }
+}
+function handle(act, el, e){
+  var v=el.getAttribute('data-v');
+  switch(act){
+    case 'tab': go(v); break;
+    case 'go': go(v||'home'); break;
+    case 'back': if(history.length>1) history.back(); else go('home'); break;
+    case 'open': if(v) go('detail/'+v); break;
+    case 'photo': if(v) go('photo/'+v); break;
+    case 'primary': {
+      var n=parseHash().name;
+      if(n==='home'||n==='records'){ startAdd(''); }
+      else if(n==='plan'){ startAdd('session','计划中'); }
+      else if(n==='insight'){ go('report'); }
+      else if(n==='species'){ startAdd('photo'); }
+      else startAdd('');
+      break;
+    }
+    case 'add': startAdd(''); break;
+    case 'add-session': startAdd('session','计划中'); break;
+    case 'add-photo': startAdd('photo'); break;
+    case 'add-species': startAdd('species'); break;
+    case 'add-session-here': draft=null; startAdd('session','计划中'); draft.links={spot:v}; go('add'); break;
+    case 'add-catch': {
+      draft=null; startAdd('catch');
+      if(stats().today) draft.links={session:stats().today.id};
+      go('add');
+      break;
+    }
+    case 'edit': {
+      var r=byId(v); if(!r) break;
+      draft=null; go('edit/'+r.type+'/'+r.id);
+      break;
+    }
+    case 'add-type': if(draft){ draft.type=v; if(v==='catch'&&!draft.links.session){ draft.links.session=defaultSessionId(); } draft.step=2; render(); } break;
+    case 'add-next': {
+      if(!draft) break;
+      if(draft.step===2){
+        var f=readForm();
+        if(!f.title){ toast('先给它起个标题', true); var t=$('f-title'); if(t) t.focus(); break; }
+        if(draft.type==='catch' && !f.links.session){
+          toast('先选一场出击，渔获要挂在那场下面', true);
+          var sel=$('f-session'); if(sel) sel.focus();
+          break;
+        }
+        Object.assign(draft,f);
+        draft.step=3; render();
+      } else if(draft.step===1){ draft.step=2; render(); }
+      break;
+    }
+    case 'add-prev': {
+      if(!draft) break;
+      if(draft.editId && draft.step===2){ go('detail/'+draft.type+'/'+draft.editId); break; }
+      if(draft.step===3){ Object.assign(draft, readForm()); draft.step=2; }
+      else if(draft.step===2){ if(draft.editId){ go('detail/'+draft.type+'/'+draft.editId); break; } draft.step=1; }
+      render(); break;
+    }
+    case 'pick-file': fileEl.click(); break;
+    case 'clear-media': draft.media=null; draft.err=null; render(); break;
+    case 'retry-upload': draft.err=null; render(); toast('换一张再试'); break;
+    case 'add-save': saveDraft(); break;
+    case 'toggle-task': {
+      var t2=byId(v); if(!t2) break;
+      t2.status = t2.status==='已完成' ? '待办' : '已完成';
+      t2.fields.done = t2.status==='已完成';
+      pushActivity((t2.status==='已完成'?'勾掉：':'改回待办：')+t2.title, t2.id);
+      save(); render();
+      toast(t2.status==='已完成'?'这条办完了':'改回待办了');
+      break;
+    }
+    case 'toggle-status': {
+      var t3=byId(v); if(!t3) break;
+      var fl=STATUS_FLOW[t3.type]||['待办','已完成'];
+      var i=fl.indexOf(t3.status);
+      t3.status = i<0 ? fl[0] : fl[(i+1)%fl.length];
+      pushActivity('状态改成「'+t3.status+'」：'+t3.title, t3.id);
+      save(); render(); toast('状态：'+t3.status);
+      break;
+    }
+    case 'cycle-status': {
+      var t4=byId(v); if(!t4) break;
+      var fl2=STATUS_FLOW[t4.type]||['待办','已完成'];
+      var j=fl2.indexOf(t4.status);
+      t4.status = j<0 ? fl2[0] : fl2[(j+1)%fl2.length];
+      pushActivity('状态改成「'+t4.status+'」：'+t4.title, t4.id);
+      save(); render(); toast('状态：'+t4.status);
+      break;
+    }
+    case 'start-session': {
+      var s1=byId(v); if(!s1) break;
+      s1.status='进行中'; s1.date=todayStr();
+      pushActivity('开钓：'+s1.title, s1.id);
+      save(); go('detail/session/'+s1.id); toast('开始这场 · 记着记尾数');
+      break;
+    }
+    case 'end-session': {
+      var s2=byId(v); if(!s2) break;
+      var before=stats();
+      var ag=before.liveAgg.filter(function(x){return x.s.id===s2.id;})[0];
+      openSheet('<h3>收竿了？</h3>'+
+        '<div class="note2">把「'+h(s2.title)+'」改成已完成，渔获就进册子。</div>'+
+        '<div class="consq">这场目前 <b>'+((ag&&ag.a.tails)||0)+'</b> 尾 / <b>'+kg((ag&&ag.a.weight)||0)+'</b> kg；'+
+        '已收竿会从 <b>'+before.trips.done+'</b> 场变成 <b>'+(before.trips.done+1)+'</b> 场。</div>'+
+        '<div class="acts"><button class="btn" data-act="del-cancel">再钓会儿</button>'+
+        '<button class="btn lake" data-act="end-ok" data-v="'+h(s2.id)+'">收竿</button></div>');
+      break;
+    }
+    case 'end-ok': {
+      var s3=byId(v); if(!s3) break;
+      s3.status='已完成'; if(!s3.fields.end) s3.fields.end=new Date().toTimeString().slice(0,5);
+      pushActivity('收竿：'+s3.title, s3.id);
+      save(); closeSheet();
+      var after=stats();
+      go('home');
+      toast('收竿了 · '+after.catch.total+' 尾进册');
+      stamp('已收竿');
+      break;
+    }
+    case 'del-ask': {
+      var d1=byId(v); if(!d1) break;
+      openSheet('<h3>删掉「'+h(d1.title)+'」？</h3>'+
+        '<div class="note2">删了就不能恢复。</div>'+
+        '<div class="consq">'+consequence(d1)+'</div>'+
+        '<div class="acts"><button class="btn" data-act="del-cancel">先留着</button>'+
+        '<button class="btn rust" data-act="del-ok" data-v="'+h(d1.id)+'">确认删除</button></div>');
+      break;
+    }
+    case 'del-cancel': closeSheet(); break;
+    case 'del-ok': {
+      var d2=byId(v); if(!d2) break;
+      var kill=[d2.id];
+      if(d2.type==='catch'){
+        /* 从所属场次的 catches 列表里摘掉，场次数字随现存渔获重算 */
+        S.records.forEach(function(r){
+          if(r.type==='session' && r.links && (r.links.catches||[]).indexOf(d2.id)>=0){
+            r.links.catches=r.links.catches.filter(function(x){return x!==d2.id;});
+          }
+        });
+      }
+      if(d2.type==='session'){
+        /* 删场次连带删掉它名下的渔获、天气、水情；照片留着重挂空关联 */
+        S.records.forEach(function(r){
+          var owned = (r.links && r.links.session===d2.id) ||
+                      (r.type==='catch' && r.links && r.links.session===d2.id) ||
+                      ((r.type==='weather'||r.type==='water') && r.links && r.links.session===d2.id);
+          if(owned && r.id!==d2.id) kill.push(r.id);
+          if(r.type==='photo' && r.links && r.links.ref===d2.id){ r.links.ref=''; r.links.refType=''; }
+        });
+        S.records.forEach(function(r){
+          if(r.type==='session' && r.links && r.links.weather){ /* 天气记录由上面处理 */ }
+        });
+      }
+      S.records=S.records.filter(function(r){ return kill.indexOf(r.id)<0; });
+      pushActivity('删掉：'+d2.title+(kill.length>1?('（连带 '+(kill.length-1)+' 条关联记录）'):''),'');
+      save(); closeSheet(); go('records');
+      toast('删掉了 · 册子 '+S.records.length+' 条'+(kill.length>1?('（连带 '+(kill.length-1)+' 条）'):''));
+      break;
+    }
+    case 'clear-ask': {
+      openSheet('<h3>清空整本册子？</h3>'+
+        '<div class="note2">会把本地存的全删掉。</div>'+
+        '<div class="consq">会删掉 <b>'+S.records.length+'</b> 条记录，且不能恢复。</div>'+
+        '<div class="acts"><button class="btn" data-act="del-cancel">算了</button>'+
+        '<button class="btn danger" data-act="clear-ok">确认清空</button></div>');
+      break;
+    }
+    case 'clear-ok': {
+      S.records=[]; S.activity=[]; save(); closeSheet(); go('home');
+      toast('册子空了，重新记第一竿');
+      break;
+    }
+    case 'ftype': {
+      var q=parseHash().q;
+      q.type=v;
+      go('records?'+qsStr(q));
+      break;
+    }
+    case 'clearfilter': go('records'); break;
+    case 'sort': {
+      var q2=parseHash().q;
+      q2.sort = q2.sort==='date' ? 'weight' : (q2.sort==='weight' ? 'tails' : 'date');
+      go('records?'+qsStr(q2));
+      toast('按'+(q2.sort==='date'?'日期':(q2.sort==='weight'?'重量':'尾数'))+'排');
+      break;
+    }
+    case 'rrange': { var q9=parseHash().q; q9.range=v; if(v!=='custom'){ delete q9.from; delete q9.to; } go('filter?'+qsStr(q9)); break; }
+    case 'fstatus': { var qa=parseHash().q; if(v) qa.status=v; else delete qa.status; go('filter?'+qsStr(qa)); break; }
+    case 'ftag': {
+      var qb=parseHash().q;
+      var arr=(qb.tags||'').split(',').filter(Boolean);
+      var ix=arr.indexOf(v);
+      if(ix>=0) arr.splice(ix,1); else arr.push(v);
+      if(arr.length) qb.tags=arr.join(','); else delete qb.tags;
+      go('filter?'+qsStr(qb));
+      break;
+    }
+    case 'applyfilter': { var qc=parseHash().q; delete qc.tab; go('records?'+qsStr(qc)); break; }
+    case 'setsort': { var q3=parseHash().q; q3.sort=v; go('records?'+qsStr(q3)); break; }
+    case 'spotview': { var q4=parseHash().q; q4.view=v; go('records?'+qsStr(q4)); break; }
+    case 'pday': { var q5=parseHash().q; q5.day=(q5.day===v?'':v); go('plan?'+qsStr(q5)); break; }
+    case 'pmonth': {
+      var q6=parseHash().q;
+      var cur=q6.month||monthOf(todayStr());
+      var y=+cur.slice(0,4), mo=+cur.slice(5,7)+(+v);
+      if(mo<1){mo=12;y--;} if(mo>12){mo=1;y++;}
+      q6.month=y+'-'+pad(mo); q6.day='';
+      go('plan?'+qsStr(q6));
+      break;
+    }
+    case 'spectab': { var q7=parseHash().q; q7.tab=v; go('species?'+qsStr(q7)); break; }
+    case 'toggle-remind': S.settings.remind = S.settings.remind===false; save(); render(); toast('提醒'+(S.settings.remind?'开了':'关了')); break;
+    case 'set-cover': {
+      var p=byId(v); if(!p) break;
+      var rel=byId(p.links&&p.links.ref);
+      if(rel){ rel.cover=p.cover; save(); }
+      pushActivity('换封面：'+(rel?rel.title:p.title), rel?rel.id:p.id);
+      save(); render(); toast(rel?('「'+rel.title+'」的封面换好了'):'没有关联对象可换');
+      break;
+    }
+    case 'ach': {
+      var a1=stats().achievements.filter(function(a){return a.id===v;})[0];
+      if(a1) toast((a1.got?'已点亮 · ':'还没亮 · ')+a1.title+' — '+(a1.got?a1.desc:a1.tip));
+      break;
+    }
+    case 'retry-img': retryImgs(); break;
+    case 'totop': viewEl.scrollTo({top:0,behavior:'smooth'}); break;
+    case 'export': exportJSON(); break;
+    case 'export-report': exportReport(); break;
+  }
+}
+function qsStr(q){
+  return Object.keys(q).filter(function(k){ return q[k]!==''&&q[k]!=null; }).map(function(k){ return k+'='+encodeURIComponent(q[k]); }).join('&');
+}
+function defaultSessionId(){
+  var st=stats();
+  if(st.today) return st.today.id;
+  if(st.lastDone) return st.lastDone.id;
+  var ss=S.records.filter(function(r){ return r.type==='session'; }).sort(function(a,b){ return a.date<b.date?-1:1; });
+  return ss.length?ss[ss.length-1].id:'';
+}
+function startAdd(type, status){
+  draft={step:type?2:1, type:type||'session', status:status||'', fields:{}, links:{}, media:null, err:null};
+  if(status) draft.status=status;
+  go('add');
+}
+function readForm(){
+  var o={fields:{}, links:{}};
+  var title=$('f-title'); if(title) o.title=title.value;
+  var date=$('f-date'); if(date) o.date=date.value;
+  var stt=$('f-status'); if(stt) o.status=stt.value;
+  var note=$('f-note'); if(note) o.note=note.value;
+  var set=FIELD_SETS[draft.type]||[];
+  set.forEach(function(f){
+    var el=$('f-'+f.k); if(!el) return;
+    var val=el.value;
+    if(f.t==='ref'){ if(val) o.links[f.k]=val; return; }
+    if(f.t==='number'){ o.fields[f.k]= val===''?0:+val; return; }
+    if(f.k==='released'){ o.fields.released = val==='放流'; o.status = val==='放流'?'已放流':'已入护'; return; }
+    if(f.k==='status'){ o.status=val; return; }
+    o.fields[f.k]=val;
+  });
+  if(draft.type==='session'){
+    if(o.links.spot) o.title=o.title||'';
+    if(o.fields.start&&o.fields.end){
+      var a=o.fields.start.split(':'), b=o.fields.end.split(':');
+      var hh=(+b[0]+ (+b[1]||0)/60) - (+a[0]+ (+a[1]||0)/60);
+      if(hh>0) o.fields.hour=Math.round(hh*10)/10;
+    }
+  }
+  if(draft.type==='task') o.fields.done = (o.status==='已完成');
+  return o;
+}
+function saveDraft(){
+  if(!draft) return;
+  var f={title:draft.title, date:draft.date, status:draft.status, note:draft.note,
+    fields:Object.assign({},draft.fields||{}), links:Object.assign({},draft.links||{})};
+  if(!f.title){ toast('标题还没填', true); draft.step=2; render(); return; }
+  var isEdit=!!draft.editId;
+  var rec = isEdit ? byId(draft.editId) : {id:newId(draft.type), type:draft.type, tags:[], fields:{}, links:{}};
+  var priorStatus = rec.status;
+  rec.type=draft.type;
+  rec.title=f.title;
+  rec.date=f.date||todayStr();
+  rec.status=f.status||DEF_STATUS[draft.type]||'已完成';
+  rec.note=f.note||'';
+  rec.fields=Object.assign({},rec.fields||{},f.fields||{});
+  rec.links=Object.assign({},rec.links||{},f.links||{});
+  if(draft.type==='task') rec.fields.done = rec.status==='已完成';
+  if(draft.media){
+    /* 上传的图直接成为这条记录的封面：照片记录在相册里出现，其它类型在详情页出大图 */
+    rec.cover = draft.media;
+    if(rec.type==='photo'){ rec.fields=Object.assign({}, rec.fields||{}, {file:'', thumb:''}); }
+  }
+  if(draft.type==='spot'){ rec.fields.sessions=(rec.fields.sessions||0); }
+  if(!isEdit) S.records.push(rec);
+  else if(priorStatus!==rec.status && rec.type==='session'){
+    pushActivity('状态改成「'+rec.status+'」：'+rec.title, rec.id);
+  } else pushActivity('改了：'+rec.title, rec.id);
+  if(!isEdit && rec.type==='catch'){
+    var s=byId(rec.links.session);
+    if(s){ s.links=s.links||{}; s.links.catches=(s.links.catches||[]).concat([rec.id]); }
+    rec.status = rec.fields.released ? '已放流' : '已入护';
+  }
+  save();
+  draft=null;
+  go('detail/'+rec.type+'/'+rec.id);
+  var t=new Date();
+  toast((isEdit?'改好了':'记下了')+' · '+pad(t.getMonth()+1)+'-'+pad(t.getDate())+' '+pad(t.getHours())+':'+pad(t.getMinutes()));
+  if(rec.type==='session' && rec.status==='已完成'){ stamp('已收竿'); }
+}
+function consequence(r){
+  var st=stats();
+  if(r.type==='catch'){
+    var s=byId(r.links&&r.links.session);
+    var cnt=+r.fields.count||0, wt=+r.fields.weight||0;
+    if(!s) return '这条不在任何场次下，删了只影响总尾数：<b>'+st.catch.total+' → '+(st.catch.total-cnt)+'</b> 尾、<b>'+kg(st.catch.weight)+' → '+kg(Math.max(0,st.catch.weight-wt))+'</b> kg。';
+    return '这场会少 <b>'+cnt+'</b> 尾、<b>'+kg(wt)+'</b> kg；册子总尾数 <b>'+st.catch.total+' → '+(st.catch.total-cnt)+
+      '</b>，总重 <b>'+kg(st.catch.weight)+' → '+kg(Math.max(0,st.catch.weight-wt))+'</b> kg。'+
+      (s?('「'+h(s.title)+'」的数字也会跟着变。'):'');
+  }
+  if(r.type==='session'){
+    var kids=S.records.filter(function(x){
+      return x.id!==r.id && x.links && x.links.session===r.id &&
+        (x.type==='catch'||x.type==='weather'||x.type==='water');
+    });
+    var ck=kids.filter(function(x){return x.type==='catch';});
+    var tails=ck.reduce(function(a,x){ return a+(+x.fields.count||0); },0);
+    var pic=S.records.filter(function(x){ return x.type==='photo' && x.links && x.links.ref===r.id; }).length;
+    return '会同时删掉 <b>'+kids.length+'</b> 条关联记录（渔获 '+ck.length+' 条 '+tails+' 尾、天气 '+
+      kids.filter(function(x){return x.type==='weather';}).length+' 条、水情 '+
+      kids.filter(function(x){return x.type==='water';}).length+' 条）；'+
+      (pic?('<b>'+pic+'</b> 张照片会失去关联但仍留在相册；'):'')+
+      '场次 <b>'+st.trips.done+' → '+(r.status==='已完成'?st.trips.done-1:st.trips.done)+'</b>，总尾数 <b>'+st.catch.total+' → '+(st.catch.total-tails)+'</b>。';
+  }
+  if(r.type==='task') return '待办 <b>'+st.counts.pending+' → '+(r.status==='待办'?st.counts.pending-1:st.counts.pending)+'</b> 条。';
+  return '册子 <b>'+S.records.length+' → '+(S.records.length-1)+'</b> 条。';
+}
+function stamp(text){
+  var old=document.querySelector('.stamppop'); if(old) old.remove();
+  var d=document.createElement('div');
+  d.className='stamppop'; d.textContent=text;
+  d.style.cssText='position:absolute;right:16px;bottom:calc(var(--tabh) + 22px);z-index:35;pointer-events:none;'+
+    'border:2px solid var(--rust);color:var(--rust);background:var(--paper-2);padding:6px 13px;'+
+    'font-family:var(--serif);font-size:17px;letter-spacing:3px;transform:rotate(-8deg);animation:stamp .42s ease-out both';
+  devEl.appendChild(d);
+  setTimeout(function(){ d.remove(); }, 1100);
+}
+function exportJSON(){
+  try{
+    var blob=new Blob([JSON.stringify({records:S.records,activity:S.activity,settings:S.settings,meta:S.meta},null,1)],{type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='鱼迹-导出-'+todayStr().replace(/-/g,'')+'.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },800);
+    toast('导出好了 · 鱼迹-导出-'+todayStr().replace(/-/g,'')+'.json');
+  }catch(e){ toast('这个浏览器不让下载', true); }
+}
+function exportReport(){
+  var st=stats(), m=monthOf(todayStr());
+  var txt=['鱼迹 · 月报 '+m,'已收竿 '+st.trips.done+' 场 · 命中率 '+r1(st.trips.hitRate)+'% · 场均 '+r1(st.trips.avgPerSession)+' 尾',
+    '总渔获 '+st.catch.total+' 尾 / '+kg(st.catch.weight)+' kg',
+    '最大单尾 '+kg(st.catch.maxSingle.value)+' kg（'+st.catch.maxSingle.title+'，'+st.catch.maxSingle.spot+'）',
+    '鱼种解锁 '+st.species.unlocked+' / '+st.species.total].join('\n');
+  try{
+    var blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download='鱼迹-月报-'+m+'.txt';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },800);
+    toast('月报导出好了');
+  }catch(e){ toast('这个浏览器不让下载', true); }
+}
+function onFile(ev){
+  var f=ev.target.files && ev.target.files[0];
+  ev.target.value='';
+  if(!f || !draft) return;
+  var name=f.name||'';
+  var isImg=/^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(name);
+  if(!isImg){ draft.err='这不是图片（'+(name.indexOf('.')>=0?name.split('.').pop():'未知格式')+'），只能选 JPG / PNG / WebP'; render(); toast('这不是图片', true); return; }
+  if(f.size>8*1024*1024){ draft.err='这张 '+(f.size/1048576).toFixed(1)+'MB，超过 8MB 上限'; render(); toast('超过 8MB', true); return; }
+  var url=URL.createObjectURL(f), im=new Image();
+  im.onload=function(){
+    try{
+      var max=1000, w=im.naturalWidth, hh=im.naturalHeight;
+      if(w>max){ hh=Math.round(hh*max/w); w=max; }
+      var c=document.createElement('canvas'); c.width=w; c.height=hh;
+      c.getContext('2d').drawImage(im,0,0,w,hh);
+      draft.media=c.toDataURL('image/jpeg',0.82); draft.err=null;
+      URL.revokeObjectURL(url); render();
+      toast('封面加好了 · '+w+'×'+hh);
+    }catch(e){ draft.err='这张图压不进本地存储'; render(); URL.revokeObjectURL(url); }
+  };
+  im.onerror=function(){ draft.err='这张图读不出来，可能已损坏'; render(); URL.revokeObjectURL(url); toast('读不出来', true); };
+  im.src=url;
+}
+
+/* ================= 启动 ================= */
+function fitDevice(){
+  if(window.innerWidth>430){
+    var s=Math.min(1,(window.innerHeight-24)/844);
+    devEl.style.zoom = s<1 ? String(s) : '';
+  } else { devEl.style.zoom=''; }
+}
+function boot(){
+  devEl=$('device'); viewEl=$('view'); topEl=$('topbar'); tabEl=$('tabbar');
+  toastEl=$('toast'); sheetEl=$('sheet'); maskEl=$('sheetMask'); fileEl=$('filein');
+  load();
+  document.addEventListener('click', onClick);
+  document.addEventListener('change', function(e){
+    if(e.target && e.target.id==='filein'){ onFile(e); return; }
+    if(e.target && (e.target.id==='ffrom'||e.target.id==='fto')){
+      var qf=parseHash().q; qf.range='custom';
+      if(e.target.id==='ffrom') qf.from=e.target.value; else qf.to=e.target.value;
+      go('filter?'+qsStr(qf));
+    }
+  });
+  var searchTimer=null;
+  document.addEventListener('input', function(e){
+    if(e.target && e.target.id==='q'){
+      var val=e.target.value, pos=e.target.selectionStart;
+      clearTimeout(searchTimer);
+      searchTimer=setTimeout(function(){
+        var q=parseHash().q; q.q=val;
+        go('records?'+qsStr(q));
+        var el=$('q');
+        if(el){ el.focus(); try{ el.setSelectionRange(pos,pos); }catch(err){} }
+      },160);
+    }
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key==='Escape'){ closeSheet(); }
+    if((e.key==='Enter'||e.key===' ') && e.target && e.target.getAttribute && e.target.getAttribute('data-act')==='toggle-task'){
+      e.preventDefault(); handle('toggle-task', e.target, e);
+    }
+  });
+  maskEl.addEventListener('click', closeSheet);
+  window.addEventListener('hashchange', function(){ if(skipHash){ skipHash=false; return; } render(); });
+  viewEl.addEventListener('scroll', function(){
+    var b=$('totop'); if(!b) return;
+    if(viewEl.scrollTop > 640) b.classList.add('show'); else b.classList.remove('show');
+  }, {passive:true});
+  window.addEventListener('resize', fitDevice);
+  fitDevice();
+  if(!location.hash) location.replace('#/home');
+  render();
+}
+window.__YUJI_APP__ = {computeStats:computeStats, getState:function(){return S;}, setState:function(o){S=o;save();render();}};
+boot();
+})();
+</script>
+</body>
+</html>
